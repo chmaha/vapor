@@ -21,7 +21,7 @@ Support for `.irpack` files is coming to Sublime7; versions released before Vapo
 
 Convology XT (free, Windows and macOS) opens WAV but not FLAC. KlangFalter (free) is available for Linux from [DISTRHO Ports](https://github.com/DISTRHO/DISTRHO-Ports). The x42 convolver (free, Linux, macOS and Windows) also opens the true stereo files directly.
 
-The sizes are for FLAC; the WAV downloads are about three times larger. The ready-made files are at 48 kHz. To choose the programs, the sample rate or the format, use the `vapor` program.
+The sizes are for FLAC; the WAV downloads are about twice as large. The ready-made files are at 48 kHz. To choose the programs, the sample rate or the format, use the `vapor` program.
 
 ## Make your own files
 
