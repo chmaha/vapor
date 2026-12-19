@@ -42,6 +42,7 @@
   <table>
     <tr><th>Reverb</th><th>Systems</th><th>Use</th></tr>
     <tr><td><a href="https://wavearts.com/products/plugins/convology">Convology XT</a>, free</td><td>Windows, macOS</td><td>The true stereo set in WAV. It does not open FLAC files.</td></tr>
+    <tr><td><a href="https://x42-plugins.com/x42/x42-zconvolver">x42 Convolver</a>, free</td><td>Linux, macOS, Windows</td><td>LV2 presets you make with <code>--format x42</code>, or the true stereo set</td></tr>
     <tr><td><a href="https://github.com/HiFi-LoFi/KlangFalter">KlangFalter</a>, free</td><td>Linux (from <a href="https://github.com/DISTRHO/DISTRHO-Ports">DISTRHO Ports</a>), macOS</td><td>The true stereo set in WAV, on a stereo track</td></tr>
   </table>
   <h2>Getting the balance right</h2>
@@ -64,12 +65,13 @@
   <p>Open a terminal in the unpacked folder and type <code>./vapor</code>.</p>
   <div class="note">The examples from here on are written with <code>./vapor</code>. On Windows, type <code>.\vapor</code> instead.</div>
 </section>
-<section class="next">
+<section class="page">
   <h1 id="first">Your first reverb</h1>
   <pre>./vapor --format quad --program "West Church"</pre>
   <p>Vapor says what it is about to make and how much space it needs, then asks before it starts. The finished file is here:</p>
   <pre>Vapor/Vapor7/True stereo/Spaces1/@WEST@.flac</pre>
   <p>Or type <code>./vapor</code> on its own. It asks three questions (which format, which programs, which folder), and pressing Enter each time accepts the suggestion.</p>
+  <img class="shot" src="../img/screen.png" alt="The vapor program in a terminal">
 </section>
 
 <section class="page">
@@ -79,6 +81,8 @@
   <h3>One program from one bank, where several banks use the same name</h3><pre>./vapor --format quad --bank Halls1 --program "Large Hall"</pre>
   <h3>Two whole banks as 96 kHz WAV files</h3><pre>./vapor --format quad --bank Plates1 --bank Plates2 --files wav --rate 96000</pre>
   <h3>All 221 programs in true stereo, in a folder you choose</h3><pre>./vapor --format quad --all --out "My reverbs"</pre>
+  <h3>Presets for the x42 convolver</h3><pre>./vapor --format x42 --all</pre>
+  <p>Move the finished <code>vapor7-ir.lv2</code> folder to <code>~/.lv2</code> on Linux, <code>~/Library/Audio/Plug-Ins/LV2</code> on macOS or <code>%APPDATA%\LV2</code> on Windows.</p>
   <h3>The complete pack for Sublime7</h3><pre>./vapor --format pack --all</pre>
   <h3>Check that a pack you downloaded or made is undamaged</h3><pre>./vapor --check Vapor7.irpack</pre>
   <h2>How long it takes</h2>
@@ -94,7 +98,7 @@
   <h1 id="options">Every option</h1>
   <table>
     <tr><th>Option</th><th>What it does</th></tr>
-    <tr><td><code>--format F</code></td><td><code>pack</code> for Sublime7, <code>quad</code> for true stereo, <code>mono</code> for mono to stereo</td></tr>
+    <tr><td><code>--format F</code></td><td><code>pack</code> for Sublime7, <code>quad</code> for true stereo, <code>mono</code> for mono to stereo, <code>x42</code> for x42 presets</td></tr>
     <tr><td><code>--all</code></td><td>Makes every program</td></tr>
     <tr><td><code>--bank B</code></td><td>Makes every program of a bank. Repeat it for more banks.</td></tr>
     <tr><td><code>--program P</code></td><td>Makes every program with P in its name; capitals and spaces do not matter. With <code>--bank</code>, looks only there.</td></tr>

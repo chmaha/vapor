@@ -59,6 +59,8 @@ jobs:
           package/Vapor/vapor --format quad --bank Nonlin --files wav --out test --yes
           package/Vapor/vapor --format quad --program "Studio K" --program "West Church" --program "Vocal Plate A" --files wav --out test --yes
           package/Vapor/vapor --format pack --bank Nonlin --out test --yes
+          package/Vapor/vapor --format x42 --bank Nonlin --out test --yes
+          test $(grep -c 'a pset:Preset' test/vapor7-ir.lv2/presets.ttl) = 8
 
       - name: Package
         run: |

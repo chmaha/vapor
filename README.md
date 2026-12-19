@@ -28,7 +28,11 @@ Download the zip for Windows, macOS or Linux, unpack it and open a terminal in t
 ./vapor
 ```
 
-On its own, it asks what you want. You can also say it all in one line:
+On its own, it asks what you want:
+
+<img src="docs/img/screen.png" width="700" alt="The vapor program in a terminal: it asks for the format, the programs and the folder, then shows a progress bar with the time left">
+
+You can also say it all in one line:
 
 ```sh
 # One program in true stereo: Vapor/Vapor7/True stereo/Spaces1/04 West Church.flac
@@ -49,10 +53,15 @@ On its own, it asks what you want. You can also say it all in one line:
 # The complete pack for Sublime7
 ./vapor --format pack --all
 
+# Presets for the x42 convolver, as one LV2 folder
+./vapor --format x42 --all
+
 # List the programs; check a pack
 ./vapor --list
 ./vapor --check Vapor7.irpack
 ```
+
+`--format x42` makes presets for the free [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) on Linux, macOS and Windows: a stereo and a mono to stereo one for every program. Move the finished `vapor7-ir.lv2` folder to your LV2 folder, and they appear in the plugin's preset list.
 
 Stopped with Ctrl+C? Run the same command again and it carries on. The [manual](https://chmaha.github.io/vapor/Vapor-Manual.pdf) covers every option, loading the files into a reverb, and what to do about the security warnings on macOS and Windows.
 

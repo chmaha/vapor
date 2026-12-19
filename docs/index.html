@@ -94,7 +94,7 @@
     <div class="head"><h2>Three ways to use it</h2></div>
     <div class="kinds">
       <div class="kind"><h3>Sublime7 pack</h3><p>One file with eight takes of every program, made for <a href="https://chmaha.github.io/sublime7/">Sublime7</a>, the free true stereo and surround convolution reverb. Its <b>Weave</b> technology crossfades to another take every second, picked at random, so the reverb is never exactly the same twice. Support for packs is coming in its next version. <a href="https://github.com/chmaha/sublime7">Sublime7 is open source too</a>.</p><p class="size">1.4 GB<small>.irpack</small></p></div>
-      <div class="kind"><h3>True stereo</h3><p>One four-channel file for each program (left to left, left to right, right to left, right to right), for any convolution reverb that takes true stereo files, such as the free <a href="https://wavearts.com/products/plugins/convology">Convology XT</a> on Windows and macOS or <a href="https://github.com/HiFi-LoFi/KlangFalter">KlangFalter</a> on Linux.</p><p class="size">117 MB<small>221 files, FLAC or WAV</small></p></div>
+      <div class="kind"><h3>True stereo</h3><p>One four-channel file for each program (left to left, left to right, right to left, right to right), for any convolution reverb that takes true stereo files, such as the free <a href="https://wavearts.com/products/plugins/convology">Convology XT</a> on Windows and macOS, <a href="https://x42-plugins.com/x42/x42-zconvolver">x42 Convolver</a> on every system, or <a href="https://github.com/HiFi-LoFi/KlangFalter">KlangFalter</a> on Linux.</p><p class="size">117 MB<small>221 files, FLAC or WAV</small></p></div>
       <div class="kind"><h3>Mono to stereo</h3><p>One two-channel file for each program. Works in practically every convolution reverb, and suits mono tracks and sends.</p><p class="size">62 MB<small>221 files, FLAC or WAV</small></p></div>
     </div>
   </div>
@@ -139,9 +139,11 @@
         <p>One program in true stereo</p><pre><code data-args=' --format quad --program "West Church"'></code></pre>
         <p>A whole bank, mono to stereo</p><pre><code data-args=" --format mono --bank Halls1"></code></pre>
         <p>All plates as 96 kHz WAV files</p><pre><code data-args=" --format quad --bank Plates1 --bank Plates2 --files wav --rate 96000"></code></pre>
+        <p>LV2 presets for the x42 convolver</p><pre><code data-args=" --format x42 --all"></code></pre>
         <p>The complete pack for Sublime7</p><pre><code data-args=" --format pack --all"></code></pre>
       </div>
     </div>
+    <figure class="shot"><img src="img/screen.png" width="860" loading="lazy" alt="The vapor program in a terminal: it asks for the format, the programs and the folder, then shows a progress bar with the time left"><figcaption>On its own, <code>vapor</code> asks what you want and shows how long is left.</figcaption></figure>
   </div>
 </section>
 

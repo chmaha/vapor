@@ -1,5 +1,6 @@
 #include "vapor.h"
 #include "pack.h"
+#include "presets.h"
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -26,12 +27,13 @@ using encode::Bytes;
 
 namespace
 {
-enum class Kind { pack, quad, mono };
+enum class Kind { pack, quad, mono, x42 };
 struct Format { const char* id; const char* title; Kind kind; };
 constexpr Format kFormats[] = {
     { "pack", "IR pack for Sublime7 (one .irpack file)", Kind::pack },
     { "quad", "True stereo files for other convolvers (4 channels: LL LR RL RR)", Kind::quad },
     { "mono", "Mono-to-stereo files for other convolvers (2 channels)", Kind::mono },
+    { "x42", "Presets for the x42 convolver (one LV2 folder)", Kind::x42 },
 };
 constexpr double kPackPeak = 0.966;
 
@@ -190,11 +192,12 @@ Vapor7, the first set, is modelled on the Bricasti M7. Vapor is not affiliated w
   --format F      pack   one .irpack file (FLAC inside), for Sublime7
                   quad   true stereo, 4 channels (LL LR RL RR)
                   mono   mono to stereo, 2 channels
+                  x42    an LV2 folder of presets for the x42 Zero Config Convolver
   --all           every program
   --bank B        every program of a bank (repeat for more)
   --program P     programs whose name contains P (repeat for more); with --bank, only from that bank
   --out FOLDER    where to write (default: "Vapor" in this folder)
-  --files F       flac or wav, for quad and mono (default: flac)
+  --files F       flac or wav, for quad, mono and x42 (default: flac)
   --rate R        44100, 48000, 88200 or 96000 (default: 48000)
   --jobs N        reverbs to generate at once (default: a quarter of the processor's
                   threads; more is usually slower, as memory becomes the limit)
@@ -239,7 +242,7 @@ bool parse (int argc, char** argv, Options& o, std::string& problem)
     if (o.rate != 44100 && o.rate != 48000 && o.rate != 88200 && o.rate != 96000) { problem = "--rate must be 44100, 48000, 88200 or 96000."; return false; }
     if (o.container != "wav" && o.container != "flac") { problem = "--files must be flac or wav."; return false; }
     if (! o.format.empty() && std::none_of (std::begin (kFormats), std::end (kFormats), [&] (const Format& f) { return o.format == f.id; }))
-    { problem = "--format must be pack, quad or mono."; return false; }
+    { problem = "--format must be pack, quad, mono or x42."; return false; }
     return true;
 }
 
@@ -353,7 +356,7 @@ struct Store
 {
     std::vector<vapor::Pair> takes;
     int missing = 0;
-    Bytes ready;
+    Bytes ready, second;
     bool done = false;
 };
 
@@ -392,10 +395,22 @@ Bytes packEntry (const vapor::Program& p, const std::vector<vapor::Pair>& takes,
     return e.bytes();
 }
 
+void save (const fs::path& to, const Bytes& bytes)
+{
+    auto temporary = to;
+    temporary += ".part";
+    fs::create_directories (to.parent_path());
+    std::ofstream file (temporary, std::ios::binary);
+    file.write ((const char*) bytes.data(), (std::streamsize) bytes.size());
+    file.close();
+    if (! file) throw std::runtime_error ("Writing failed. Is the disk full?\n  " + to.string());
+    fs::rename (temporary, to);
+}
+
 int run (const vapor::Generator& g, const Options& o, const std::vector<int>& chosen, uint32_t dataSum, const std::string& set)
 {
     const auto format = *std::find_if (std::begin (kFormats), std::end (kFormats), [&] (const Format& f) { return o.format == f.id; });
-    const bool packed = format.kind == Kind::pack;
+    const bool packed = format.kind == Kind::pack, x42 = format.kind == Kind::x42;
     const int rate = o.rate, takes = packed ? vapor::kTakes : 1;
     const fs::path folder = o.out.empty() ? fs::path ("Vapor") : fs::path (o.out);
     std::error_code error;
@@ -403,7 +418,7 @@ int run (const vapor::Generator& g, const Options& o, const std::vector<int>& ch
     if (error) { std::cerr << terminal.bad ("Cannot make the folder ") << folder.string() << "\n"; return 1; }
 
     double bytes = 0;
-    for (int i : chosen) bytes += seconds (g.program (i)) * takes * (rate * (packed || o.container == "flac" ? 7.5 : format.kind == Kind::mono ? 6.0 : 12.0));
+    for (int i : chosen) bytes += seconds (g.program (i)) * takes * rate * (packed || o.container == "flac" ? 7.5 : 12.0) * (packed ? 1.0 : format.kind == Kind::mono ? 0.5 : x42 ? 1.5 : 1.0);
     const auto room = fs::space (folder, error);
     std::cout << "\n  Make      " << format.title << "\n  Programs  " << chosen.size() << "\n  Folder    " << fs::absolute (folder).string() << "\n  Size      about " << sizeText (bytes);
     if (! error) std::cout << terminal.faint (" (" + sizeText ((double) room.available) + " free)");
@@ -417,10 +432,11 @@ int run (const vapor::Generator& g, const Options& o, const std::vector<int>& ch
 
     std::unique_ptr<pack::Writer> writer;
     const fs::path target = folder / (set + ".irpack");
-    const fs::path sets = folder / set / (format.kind == Kind::mono ? "Mono to stereo" : "True stereo"), note = sets / ".vapor";
+    const fs::path sets = x42 ? folder / (lower (set) + "-ir.lv2") : folder / set / (format.kind == Kind::mono ? "Mono to stereo" : "True stereo"), note = sets / ".vapor";
     const std::string extension = "." + o.container, signature = std::to_string (dataSum) + " " + format.id + " " + std::to_string (rate) + " " + o.container + "\n";
     std::set<int> finished;
-    const auto fileFor = [&] (int i) { return sets / (g.program (i).name + extension); };
+    const auto fileFor = [&] (int i) { return sets / (x42 ? presets::title (g.program (i).name) + extension : g.program (i).name + extension); };
+    const auto secondFor = [&] (int i) { return sets / (presets::title (g.program (i).name) + presets::kMono + extension); };
     if (packed)
     {
         if (fs::exists (target) && ! o.restart) { std::cerr << "\n" << target.string() << " already exists. Add --restart to make it again.\n"; return 1; }
@@ -436,7 +452,7 @@ int run (const vapor::Generator& g, const Options& o, const std::vector<int>& ch
         fs::create_directories (sets);
         const auto old = readFile (note);
         const bool same = std::string (old.begin(), old.end()) == signature;
-        if (same && ! o.restart) for (int i : chosen) if (fs::exists (fileFor (i))) finished.insert (i);
+        if (same && ! o.restart) for (int i : chosen) if (fs::exists (fileFor (i)) && (! x42 || fs::exists (secondFor (i)))) finished.insert (i);
         if (! same) std::ofstream (note, std::ios::binary) << signature;
     }
     if (! finished.empty()) std::cout << "  Carrying on: " << finished.size() << " of " << chosen.size() << " were finished before.\n";
@@ -487,23 +503,28 @@ int run (const vapor::Generator& g, const Options& o, const std::vector<int>& ch
                 }
                 if (last)
                 {
-                    Bytes made;
+                    Bytes made, second;
                     if (packed) made = packEntry (p, store.takes, rate);
                     else
                     {
                         auto x = g.mixed (job.program, store.takes[0]);
-                        if (format.kind == Kind::mono) x = toMono (x);
-                        auto channels = pointers (x);
-                        if (format.kind == Kind::mono) channels.resize (2);
-                        float peak = 0;
-                        for (const auto* c : channels) for (int i = 0; i < x.frames; ++i) peak = std::max (peak, std::abs (c[i]));
-                        made = o.container == "flac" ? encode::flac (channels, x.frames, rate, setGain) : encode::wav (channels, x.frames, rate, setGain);
-                        if (peak * setGain > 1.0) { std::lock_guard<std::mutex> lk (lock); ++clipped; }
+                        const auto encoded = [&] (const vapor::Impulse& y, size_t count) {
+                            auto channels = pointers (y);
+                            channels.resize (count);
+                            float peak = 0;
+                            for (const auto* c : channels) for (int i = 0; i < y.frames; ++i) peak = std::max (peak, std::abs (c[i]));
+                            if (peak * setGain > 1.0) { std::lock_guard<std::mutex> lk (lock); ++clipped; }
+                            return o.container == "flac" ? encode::flac (channels, y.frames, rate, setGain) : encode::wav (channels, y.frames, rate, setGain);
+                        };
+                        if (format.kind != Kind::mono) made = encoded (x, 4);
+                        if (format.kind == Kind::mono) made = encoded (toMono (x), 2);
+                        if (x42) second = encoded (toMono (x), 2);
                     }
                     store.takes.clear();
                     store.takes.shrink_to_fit();
                     std::lock_guard<std::mutex> lk (lock);
                     store.ready = std::move (made);
+                    store.second = std::move (second);
                     store.done = true;
                     while (written < order.size() && stores.at (order[written]).done)
                     {
@@ -512,18 +533,12 @@ int run (const vapor::Generator& g, const Options& o, const std::vector<int>& ch
                         if (packed) { writer->add (g.program (i).name, s.ready); size = writer->size(); }
                         else
                         {
-                            const auto to = fileFor (i);
-                            auto temporary = to;
-                            temporary += ".part";
-                            fs::create_directories (to.parent_path());
-                            std::ofstream file (temporary, std::ios::binary);
-                            file.write ((const char*) s.ready.data(), (std::streamsize) s.ready.size());
-                            file.close();
-                            if (! file) throw std::runtime_error ("Writing failed. Is the disk full?\n  " + to.string());
-                            fs::rename (temporary, to);
-                            size += s.ready.size();
+                            if (x42) save (secondFor (i), s.second);
+                            save (fileFor (i), s.ready);
+                            size += s.ready.size() + s.second.size();
                         }
                         s.ready = {};
+                        s.second = {};
                         progress.finished (g.program (i).name, size);
                     }
                 }
@@ -544,7 +559,16 @@ int run (const vapor::Generator& g, const Options& o, const std::vector<int>& ch
     if (! failure.empty()) { std::cerr << terminal.bad ("\nStopped: ") << failure << "\nEverything finished so far is kept.\n"; return 1; }
     if (stopping) { std::cout << "\nStopped with " << progress.programsDone() << " of " << chosen.size() << " programs finished. Run the same again to carry on.\n"; return 130; }
     if (packed) { std::cout << "\n  Checking the finished pack ...\n"; writer->finish(); }
+    if (x42)
+    {
+        std::vector<std::string> names;
+        for (int i = 0; i < g.size(); ++i) if (fs::exists (fileFor (i)) && fs::exists (secondFor (i))) names.push_back (g.program (i).name);
+        const auto text = [] (const std::string& t) { return Bytes (t.begin(), t.end()); };
+        save (sets / "presets.ttl", text (presets::list (set, names, extension)));
+        save (sets / "manifest.ttl", text (presets::manifest (set, names)));
+    }
     std::cout << "\n" << terminal.good ("Done.") << " " << chosen.size() << (chosen.size() == 1 ? " program, " : " programs, ") << sizeText ((double) size.load()) << ", in " << timeText (progress.seconds()) << ".\n  " << fs::absolute (packed ? target : sets).string() << "\n";
+    if (x42) std::cout << "  Move this folder to your LV2 folder: ~/.lv2 on Linux, ~/Library/Audio/Plug-Ins/LV2 on macOS, %APPDATA%\\LV2 on Windows.\n";
     if (clipped > 0) std::cout << terminal.bad ("Warning: ") << clipped << " programs were louder than the files can hold and were clipped.\n";
     return 0;
 }

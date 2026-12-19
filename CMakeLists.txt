@@ -25,7 +25,7 @@ if(VAPOR_CLI AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/flac/CMakeLists.t
         set(${off} OFF CACHE BOOL "" FORCE)
     endforeach()
     add_subdirectory(thirdparty/flac EXCLUDE_FROM_ALL)
-    add_executable(vapor_cli cli/main.cpp cli/encode.cpp cli/pack.cpp)
+    add_executable(vapor_cli cli/main.cpp cli/encode.cpp cli/pack.cpp cli/presets.cpp)
     set_target_properties(vapor_cli PROPERTIES OUTPUT_NAME vapor)
     target_link_libraries(vapor_cli PRIVATE vapor_generator FLAC)
 endif()

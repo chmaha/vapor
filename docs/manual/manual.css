@@ -40,3 +40,4 @@ td:first-child { white-space: nowrap; padding-right: 6mm; }
 .banks ul { list-style: none; padding: 0; margin: 0 0 4mm; }
 .banks li { margin: 0; display: flex; justify-content: space-between; }
 .banks li span { color: var(--mute); }
+.shot { display: block; width: 138mm; margin: 5mm 0 0; border-radius: 2mm; }
