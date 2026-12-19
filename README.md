@@ -12,7 +12,7 @@ Vapor generates impulse responses for convolution reverbs. The first set, **Vapo
 |---|---|---|
 | [Sublime7](https://chmaha.github.io/sublime7/) ([source](https://github.com/chmaha/sublime7)) | `Vapor7.irpack`, 1.4 GB | One file with eight takes of all 221 programs |
 | [Convology XT](https://wavearts.com/products/plugins/convology), [KlangFalter](https://github.com/HiFi-LoFi/KlangFalter) and others that take true stereo files | True stereo set, 117 MB | 221 files with four channels (LL LR RL RR), in FLAC or WAV |
-| [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) | [Make it yourself](#make-your-own-files) with `./vapor --format x42 --all`, about 180 MB | One LV2 folder with a stereo and a mono to stereo preset for all 221 programs |
+| [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) | [Make it yourself](#make-your-own-files) with `./vapor --format x42 --all`, about 180 MB | One LV2 folder with a true stereo and a mono to stereo preset for all 221 programs |
 | Any other convolution reverb | Mono to stereo set, 62 MB | 221 files with two channels, in FLAC or WAV |
 
 Sublime7 is a free true stereo and surround convolution reverb with **Weave** technology: once a second it crossfades to another of the eight takes, picked at random, so the reverb is never exactly the same twice. Support for `.irpack` files is coming; versions released before Vapor cannot open them.
@@ -62,7 +62,7 @@ You can also say it all in one line:
 ./vapor --check Vapor7.irpack
 ```
 
-`--format x42` makes presets for the free [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) on Linux, macOS and Windows: a stereo and a mono to stereo one for every program. Move the finished `vapor7-ir.lv2` folder to your LV2 folder, and they appear in the plugin's preset list.
+`--format x42` makes presets for the free [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) on Linux, macOS and Windows: a true stereo and a mono to stereo one for every program. Move the finished `vapor7-ir.lv2` folder to your LV2 folder, and they appear in the plugin's preset list.
 
 Stopped with Ctrl+C? Run the same command again and it carries on. The [manual](https://chmaha.github.io/vapor/Vapor-Manual.pdf) covers every option, loading the files into a reverb, and what to do about the security warnings on macOS and Windows.
 
