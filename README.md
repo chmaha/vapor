@@ -14,7 +14,7 @@ Vapor generates impulse responses for convolution reverbs. The first set, **Vapo
 |---|---|---|---|
 | ⭐ **[Sublime7](https://chmaha.github.io/sublime7/)**, recommended | **8, with Weave** | `Vapor7.irpack`, 1.4 GB | One file with all 221 programs |
 | [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) | 1 | [Make it yourself](#make-your-own-files) with `./vapor --format x42 --all`, about 180 MB | One LV2 folder with a true stereo and a mono to stereo preset for every program |
-| [Convology XT](https://wavearts.com/products/plugins/convology), [KlangFalter](https://github.com/HiFi-LoFi/KlangFalter) and others that take true stereo files | 1 | True stereo set, 117 MB | 221 files with four channels (LL LR RL RR), in FLAC or WAV |
+| [Convology XT](https://wavearts.com/products/plugins/convology), [KlangFalter](https://github.com/HiFi-LoFi/KlangFalter) and others that take true stereo files | 1 | True stereo set, 116 MB | 221 files with four channels (LL LR RL RR), in FLAC or WAV |
 | Any other convolution reverb | 1 | Mono to stereo set, 62 MB | 221 files with two channels, in FLAC or WAV |
 
 Support for `.irpack` files is coming to Sublime7; versions released before Vapor cannot open them.
@@ -84,10 +84,10 @@ On the room-acoustic measures of ISO 3382 (decay time, clarity, loudness and wid
 
 | All 221 programs | Average | Lowest program |
 |---|---|---|
-| Vapor7 against the M7 responses | <!--VAPOR-->91<!----> % | <!--LOWEST-->75<!----> % |
-| Takes of the M7 responses against each other | <!--REF-->93<!----> % | <!--REFLOWEST-->77<!----> % |
+| Vapor7 against the M7 responses | <!--VAPOR-->91<!----> % | <!--LOWEST-->78<!----> % |
+| Takes of the M7 responses against each other | <!--REF-->93<!----> % | <!--REFLOWEST-->73<!----> % |
 
-Some programs, mostly small rooms, differ noticeably from one M7 response to the next, so the lowest scores have a natural limit. The Vapor7 scores come from takes that were not used to choose the final versions. Measures are not ears, so please judge by listening.
+Some programs, mostly small rooms, differ noticeably from one M7 response to the next, so the lowest scores have a natural limit. For every program we compared four new takes, not used for fitting or choosing, with all eight M7 responses, and those eight with each other. Measures are not ears, so please judge by listening.
 
 ## Build from source
 
