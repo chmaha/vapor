@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 env:
-  DATA_TAG: vapor7-data-1
+  DATA_TAG: vapor7-1.0
 
 jobs:
   build:
@@ -81,7 +81,7 @@ jobs:
         if: steps.data.outputs.there == 'yes'
         with:
           name: test-${{ matrix.os }}
-          path: test/True stereo
+          path: test/Vapor7/True stereo
           retention-days: 3
 
   compare:

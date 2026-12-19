@@ -68,7 +68,7 @@
   <h1 id="first">Your first reverb</h1>
   <pre>./vapor --format quad --program "West Church"</pre>
   <p>Vapor says what it is about to make and how much space it needs, then asks before it starts. The finished file is here:</p>
-  <pre>Vapor/True stereo/Spaces1/@WEST@.flac</pre>
+  <pre>Vapor/Vapor7/True stereo/Spaces1/@WEST@.flac</pre>
   <p>Or type <code>./vapor</code> on its own. It asks three questions (which format, which programs, which folder), and pressing Enter each time accepts the suggestion.</p>
 </section>
 
@@ -97,11 +97,12 @@
     <tr><td><code>--format F</code></td><td><code>pack</code> for Sublime7, <code>quad</code> for true stereo, <code>mono</code> for mono to stereo</td></tr>
     <tr><td><code>--all</code></td><td>Makes every program</td></tr>
     <tr><td><code>--bank B</code></td><td>Makes every program of a bank. Repeat it for more banks.</td></tr>
-    <tr><td><code>--program P</code></td><td>Makes every program with P in its name; capitals and spaces do not matter. Repeat it for more. Together with <code>--bank</code>, it looks only in that bank.</td></tr>
+    <tr><td><code>--program P</code></td><td>Makes every program with P in its name; capitals and spaces do not matter. With <code>--bank</code>, looks only there.</td></tr>
     <tr><td><code>--out FOLDER</code></td><td>Where to write. Without it, a folder called Vapor where you are.</td></tr>
     <tr><td><code>--files F</code></td><td><code>flac</code> (the default) or <code>wav</code>, for true stereo and mono to stereo</td></tr>
     <tr><td><code>--rate R</code></td><td>44100, 48000 (the default), 88200 or 96000</td></tr>
-    <tr><td><code>--jobs N</code></td><td>How many reverbs to make at once. The default is a quarter of the processor's threads; a higher number is usually slower.</td></tr>
+    <tr><td><code>--jobs N</code></td><td>How many reverbs to make at once. More than the default is usually slower.</td></tr>
+    <tr><td><code>--set NAME</code></td><td>Which set, if there are several data files</td></tr>
     <tr><td><code>--data FILE</code></td><td>The data file, if it is not beside the program</td></tr>
     <tr><td><code>--restart</code></td><td>Starts again instead of carrying on</td></tr>
     <tr><td><code>--yes</code></td><td>Starts without asking, for scripts</td></tr>

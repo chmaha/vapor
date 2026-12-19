@@ -31,7 +31,7 @@ Download the zip for Windows, macOS or Linux, unpack it and open a terminal in t
 On its own, it asks what you want. You can also say it all in one line:
 
 ```sh
-# One program in true stereo: Vapor/True stereo/Spaces1/04 West Church.flac
+# One program in true stereo: Vapor/Vapor7/True stereo/Spaces1/04 West Church.flac
 ./vapor --format quad --program "West Church"
 
 # Everything with "plate" in its name, mono to stereo

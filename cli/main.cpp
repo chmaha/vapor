@@ -37,7 +37,7 @@ constexpr double kPackPeak = 0.966;
 
 struct Options
 {
-    std::string data, format, out, container = "flac";
+    std::string data, set, format, out, container = "flac";
     std::vector<std::string> banks, programs;
     int rate = 48000, jobs = 0;
     bool all = false, restart = false, yes = false, list = false, help = false, scan = false;
@@ -198,7 +198,8 @@ Vapor7, the first set, is modelled on the Bricasti M7. Vapor is not affiliated w
   --rate R        44100, 48000, 88200 or 96000 (default: 48000)
   --jobs N        reverbs to generate at once (default: a quarter of the processor's
                   threads; more is usually slower, as memory becomes the limit)
-  --data FILE     data file (default: Vapor7.irdata beside this program)
+  --set NAME      which set, when there are several data files beside this program, such as Vapor7
+  --data FILE     data file (default: the .irdata file beside this program)
   --restart       start again instead of carrying on
   --yes           do not ask before starting
 )";
@@ -226,6 +227,7 @@ bool parse (int argc, char** argv, Options& o, std::string& problem)
         else if (a == "--format") { if (! value (o.format)) return false; }
         else if (a == "--out") { if (! value (o.out)) return false; }
         else if (a == "--files") { if (! value (o.container)) return false; }
+        else if (a == "--set") { if (! value (o.set)) return false; }
         else if (a == "--data") { if (! value (o.data)) return false; }
         else if (a == "--check") { if (! value (o.check)) return false; }
         else if (a == "--bank") { if (! value (v)) return false; o.banks.push_back (v); }
@@ -247,14 +249,27 @@ Bytes readFile (const fs::path& p)
     return Bytes (std::istreambuf_iterator<char> (in), {});
 }
 
-fs::path findData (const Options& o, const char* self)
+fs::path findData (const Options& o, const char* self, std::string& problem)
 {
     if (! o.data.empty()) return o.data;
     std::error_code error;
     auto exe = fs::canonical ("/proc/self/exe", error);
     if (error) exe = fs::absolute (self, error);
+    std::map<std::string, fs::path> sets;
     for (const auto& folder : { exe.parent_path(), exe.parent_path() / "data", fs::current_path() })
-        if (fs::exists (folder / "Vapor7.irdata", error)) return folder / "Vapor7.irdata";
+        for (fs::directory_iterator it (folder, error), end; ! error && it != end; it.increment (error))
+            if (lower (it->path().extension().string()) == ".irdata") sets.emplace (lower (it->path().stem().string()), it->path());
+    if (! o.set.empty())
+    {
+        const auto found = sets.find (lower (o.set));
+        if (found != sets.end()) return found->second;
+        problem = "The data file " + o.set + ".irdata was not found. Keep it beside this program.";
+        return {};
+    }
+    if (sets.size() == 1) return sets.begin()->second;
+    if (sets.empty()) { problem = "No data file, such as Vapor7.irdata, was found. Keep it beside this program, or name it with --data."; return {}; }
+    problem = "There are several sets. Choose one with --set:";
+    for (const auto& [name, path] : sets) problem += " " + path.stem().string();
     return {};
 }
 
@@ -377,7 +392,7 @@ Bytes packEntry (const vapor::Program& p, const std::vector<vapor::Pair>& takes,
     return e.bytes();
 }
 
-int run (const vapor::Generator& g, const Options& o, const std::vector<int>& chosen, uint32_t dataSum)
+int run (const vapor::Generator& g, const Options& o, const std::vector<int>& chosen, uint32_t dataSum, const std::string& set)
 {
     const auto format = *std::find_if (std::begin (kFormats), std::end (kFormats), [&] (const Format& f) { return o.format == f.id; });
     const bool packed = format.kind == Kind::pack;
@@ -401,8 +416,8 @@ int run (const vapor::Generator& g, const Options& o, const std::vector<int>& ch
     }
 
     std::unique_ptr<pack::Writer> writer;
-    const fs::path target = folder / "Vapor7.irpack";
-    const fs::path sets = folder / (format.kind == Kind::mono ? "Mono to stereo" : "True stereo"), note = sets / ".vapor";
+    const fs::path target = folder / (set + ".irpack");
+    const fs::path sets = folder / set / (format.kind == Kind::mono ? "Mono to stereo" : "True stereo"), note = sets / ".vapor";
     const std::string extension = "." + o.container, signature = std::to_string (dataSum) + " " + format.id + " " + std::to_string (rate) + " " + o.container + "\n";
     std::set<int> finished;
     const auto fileFor = [&] (int i) { return sets / (g.program (i).name + extension); };
@@ -574,8 +589,8 @@ int main (int argc, char** argv)
         std::cout << terminal.good ("The pack is complete and undamaged.") << "\n  " << r.programs << " programs, " << r.takes << " takes each, " << r.codec << ", " << r.rate << " Hz, " << sizeText ((double) r.size) << "\n";
         return 0;
     }
-    const auto path = findData (o, argv[0]);
-    if (path.empty()) { std::cerr << terminal.bad ("The data file Vapor7.irdata was not found.") << "\nPut it beside this program, or name it with --data.\n"; return 1; }
+    const auto path = findData (o, argv[0], problem);
+    if (path.empty()) { std::cerr << terminal.bad (problem) << "\n"; return 1; }
     std::error_code error;
     if (! fs::is_regular_file (path, error)) { std::cerr << terminal.bad ("There is no data file at ") << path.string() << "\n"; return 1; }
     const auto data = readFile (path);
@@ -587,7 +602,7 @@ int main (int argc, char** argv)
         for (int i = 0; i < g.size(); ++i) { const auto& n = g.program (i).name; if (bankOf (n) != bank) { bank = bankOf (n); std::cout << "\n" << terminal.strong (spaced (bank)) << "\n"; } std::cout << "  " << n.substr (n.find ('/') + 1) << "\n"; }
         return 0;
     }
-    if (! o.scan) std::cout << "\n" << terminal.strong ("Vapor") << terminal.faint ("  Vapor7: reverbs modelled on the Bricasti M7. Every sample generated, no recordings inside.") << "\n";
+    if (! o.scan) std::cout << "\n" << terminal.strong ("Vapor") << terminal.faint ("  " + path.stem().string() + ": " + std::to_string (g.size()) + " reverbs. Every sample generated, no recordings inside.") << "\n";
     if (o.format.empty() && ! o.scan)
     {
 #ifdef _WIN32
@@ -600,6 +615,6 @@ int main (int argc, char** argv)
     }
     const auto chosen = choose (g, o, problem);
     if (chosen.empty()) { std::cerr << terminal.bad (problem) << "\n"; return 2; }
-    try { return o.scan ? scanPeak (g, chosen, o) : run (g, o, chosen, pack::crc32 (data.data(), data.size())); }
+    try { return o.scan ? scanPeak (g, chosen, o) : run (g, o, chosen, pack::crc32 (data.data(), data.size()), path.stem().string()); }
     catch (const std::exception& e) { std::cerr << terminal.bad ("\nStopped: ") << e.what() << "\n"; return 1; }
 }
