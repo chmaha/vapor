@@ -1,0 +1,31 @@
+cmake_minimum_required(VERSION 3.16)
+project(vapor C CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+
+# ---- generator
+find_package(Threads REQUIRED)
+add_library(vapor_generator STATIC generator/vapor.cpp)
+set_target_properties(vapor_generator PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(vapor_generator PUBLIC generator)
+target_link_libraries(vapor_generator PUBLIC Threads::Threads)
+add_library(vapor_shared SHARED generator/capi.cpp)
+set_target_properties(vapor_shared PROPERTIES OUTPUT_NAME vapor)
+target_link_libraries(vapor_shared PRIVATE vapor_generator)
+
+# ---- command-line tool
+option(VAPOR_CLI "Build the vapor command-line tool" ON)
+if(VAPOR_CLI AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/flac/CMakeLists.txt)
+    set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+    foreach(off BUILD_CXXLIBS BUILD_PROGRAMS BUILD_EXAMPLES BUILD_TESTING BUILD_DOCS INSTALL_MANPAGES WITH_OGG INSTALL_PKGCONFIG_MODULES INSTALL_CMAKE_CONFIG_MODULE)
+        set(${off} OFF CACHE BOOL "" FORCE)
+    endforeach()
+    add_subdirectory(thirdparty/flac EXCLUDE_FROM_ALL)
+    add_executable(vapor_cli cli/main.cpp cli/encode.cpp cli/pack.cpp)
+    set_target_properties(vapor_cli PROPERTIES OUTPUT_NAME vapor)
+    target_link_libraries(vapor_cli PRIVATE vapor_generator FLAC)
+endif()

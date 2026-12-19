@@ -1,0 +1,3 @@
+[submodule "thirdparty/flac"]
+	path = thirdparty/flac
+	url = https://github.com/xiph/flac.git

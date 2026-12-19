@@ -1,0 +1,605 @@
+#include "vapor.h"
+#include "pack.h"
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <cmath>
+#include <condition_variable>
+#include <csignal>
+#include <cstdio>
+#include <iostream>
+#include <map>
+#include <mutex>
+#include <set>
+#include <sstream>
+#include <thread>
+#ifdef _WIN32
+ #define NOMINMAX
+ #include <io.h>
+ #include <windows.h>
+#else
+ #include <unistd.h>
+#endif
+
+namespace fs = std::filesystem;
+using encode::Bytes;
+
+namespace
+{
+enum class Kind { pack, quad, mono };
+struct Format { const char* id; const char* title; Kind kind; };
+constexpr Format kFormats[] = {
+    { "pack", "IR pack for Sublime7 (one .irpack file)", Kind::pack },
+    { "quad", "True stereo files for other convolvers (4 channels: LL LR RL RR)", Kind::quad },
+    { "mono", "Mono-to-stereo files for other convolvers (2 channels)", Kind::mono },
+};
+constexpr double kPackPeak = 0.966;
+
+struct Options
+{
+    std::string data, format, out, container = "flac";
+    std::vector<std::string> banks, programs;
+    int rate = 48000, jobs = 0;
+    bool all = false, restart = false, yes = false, list = false, help = false, scan = false;
+    std::string check;
+};
+
+std::atomic<int> stopping { 0 };
+void onSignal (int) { if (++stopping > 1) std::_Exit (130); }
+
+// ---- terminal
+
+struct Terminal
+{
+    bool live = false, colour = false;
+    Terminal()
+    {
+#ifdef _WIN32
+        SetConsoleOutputCP (CP_UTF8);
+        live = _isatty (_fileno (stdout)) != 0;
+        DWORD mode = 0;
+        const HANDLE h = GetStdHandle (STD_OUTPUT_HANDLE);
+        if (live) live = GetConsoleMode (h, &mode) && SetConsoleMode (h, mode | 0x0004);
+#else
+        const char* term = std::getenv ("TERM");
+        live = isatty (STDOUT_FILENO) != 0 && term != nullptr && std::string (term) != "dumb";
+#endif
+        colour = live && std::getenv ("NO_COLOR") == nullptr;
+    }
+    std::string paint (const char* code, const std::string& s) const { return colour ? std::string ("\x1b[") + code + "m" + s + "\x1b[0m" : s; }
+    std::string strong (const std::string& s) const { return paint ("1", s); }
+    std::string accent (const std::string& s) const { return paint ("36", s); }
+    std::string faint (const std::string& s) const { return paint ("2", s); }
+    std::string good (const std::string& s) const { return paint ("32", s); }
+    std::string bad (const std::string& s) const { return paint ("31", s); }
+} terminal;
+
+std::string sizeText (double bytes)
+{
+    char t[32];
+    if (bytes >= 1e9) std::snprintf (t, sizeof t, "%.1f GB", bytes / 1e9);
+    else std::snprintf (t, sizeof t, "%.0f MB", std::max (bytes / 1e6, 1.0));
+    return t;
+}
+
+std::string timeText (double seconds)
+{
+    const int s = (int) std::lround (seconds);
+    char t[32];
+    if (s >= 3600) std::snprintf (t, sizeof t, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60);
+    else std::snprintf (t, sizeof t, "%d:%02d", s / 60, s % 60);
+    return t;
+}
+
+std::string bankOf (const std::string& name) { return name.substr (0, name.find ('/')); }
+
+std::string spaced (const std::string& bank)
+{
+    std::string out;
+    for (char c : bank) { if (c >= '0' && c <= '9' && ! out.empty() && out.back() != ' ') out += ' '; out += c; }
+    return out;
+}
+
+std::string shown (const std::string& name)
+{
+    const auto slash = name.find ('/');
+    const auto title = name.substr (slash + 1);
+    return spaced (name.substr (0, slash)) + " · " + (title.size() > 3 && title[2] == ' ' ? title.substr (3) : title);
+}
+
+std::string lower (std::string s) { for (auto& c : s) c = (char) std::tolower ((unsigned char) c); return s; }
+
+class Progress
+{
+public:
+    Progress (int programCount, double totalWork, int finishedBefore) : count (programCount), done (finishedBefore), total (std::max (totalWork, 1e-9)) {}
+
+    void begin (const std::string& name)
+    {
+        std::lock_guard<std::mutex> lk (lock);
+        current = name;
+        draw (false);
+    }
+    void step (double work, uint64_t bytes)
+    {
+        std::lock_guard<std::mutex> lk (lock);
+        worked += work; size = bytes;
+        draw (false);
+    }
+    void finished (const std::string& name, uint64_t bytes)
+    {
+        std::lock_guard<std::mutex> lk (lock);
+        ++done; size = bytes;
+        if (! terminal.live) { std::printf ("%d / %d  %s\n", done, count, shown (name).c_str()); std::fflush (stdout); }
+        draw (true);
+    }
+    void clear()
+    {
+        std::lock_guard<std::mutex> lk (lock);
+        if (terminal.live && drawn) std::printf ("\x1b[5A\x1b[J");
+        drawn = false;
+        std::fflush (stdout);
+    }
+    double seconds() const { return std::chrono::duration<double> (std::chrono::steady_clock::now() - start).count(); }
+    int programsDone() const { return done; }
+
+private:
+    void draw (bool now)
+    {
+        if (! terminal.live || stopping > 1) return;
+        const double t = seconds();
+        if (! now && drawn && t - last < 0.1) return;
+        last = t;
+        const double share = std::min (worked / total, 1.0);
+        constexpr int width = 32;
+        const int full = (int) std::lround (share * width);
+        std::string bar, rest;
+        for (int i = 0; i < width; ++i) (i < full ? bar : rest) += i < full ? "█" : "░";
+        if (drawn) std::printf ("\x1b[5A\x1b[J");
+        std::printf ("\n  %s%s  %s  %d / %d programs\n", terminal.accent (bar).c_str(), terminal.faint (rest).c_str(), terminal.strong (std::to_string ((int) std::floor (share * 100)) + "%").c_str(), done, count);
+        std::printf ("  Now   %s\n", shown (current).c_str());
+        const std::string left = stopping ? "stopping after the current work ..." : t < 3 || share < 0.005 ? "working out how long is left ..." : "about " + timeText (t / share * (1 - share)) + " left";
+        std::printf ("  Time  %s so far, %s\n", timeText (t).c_str(), left.c_str());
+        std::printf ("  Size  %s   %s\n", sizeText ((double) size).c_str(), terminal.faint ("Ctrl+C stops; run the same again to carry on").c_str());
+        std::fflush (stdout);
+        drawn = true;
+    }
+
+    std::mutex lock;
+    int count, done;
+    double total, worked = 0, last = -1;
+    uint64_t size = 0;
+    std::string current;
+    bool drawn = false;
+    std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
+};
+
+// ---- options
+
+const char* kHelp = R"(Vapor generates reverb impulse responses from its own data file.
+Vapor7, the first set, is modelled on the Bricasti M7. Vapor is not affiliated with or endorsed by Bricasti Design.
+
+  vapor                                  asks what to make
+  vapor --format pack --all              every program, no questions
+  vapor --format mono --bank Halls1      one bank
+  vapor --format quad --program "West Church"                one program
+  vapor --format quad --bank Halls1 --program "Large Hall"   one program of one bank
+  vapor --list                           list the programs
+  vapor --check Vapor7.irpack            check a finished pack
+
+  --format F      pack   one .irpack file (FLAC inside), for Sublime7
+                  quad   true stereo, 4 channels (LL LR RL RR)
+                  mono   mono to stereo, 2 channels
+  --all           every program
+  --bank B        every program of a bank (repeat for more)
+  --program P     programs whose name contains P (repeat for more); with --bank, only from that bank
+  --out FOLDER    where to write (default: "Vapor" in this folder)
+  --files F       flac or wav, for quad and mono (default: flac)
+  --rate R        44100, 48000, 88200 or 96000 (default: 48000)
+  --jobs N        reverbs to generate at once (default: a quarter of the processor's
+                  threads; more is usually slower, as memory becomes the limit)
+  --data FILE     data file (default: Vapor7.irdata beside this program)
+  --restart       start again instead of carrying on
+  --yes           do not ask before starting
+)";
+
+bool parse (int argc, char** argv, Options& o, std::string& problem)
+{
+    for (int i = 1; i < argc; ++i)
+    {
+        const std::string a = argv[i];
+        const auto value = [&] (std::string& to) { if (i + 1 >= argc) { problem = a + " needs a value after it."; return false; } to = argv[++i]; return true; };
+        const auto number = [&] (int& to) {
+            std::string v;
+            if (! value (v)) return false;
+            try { size_t used = 0; to = std::stoi (v, &used); if (used == v.size()) return true; } catch (const std::exception&) {}
+            problem = a + " needs a number, not \"" + v + "\".";
+            return false;
+        };
+        std::string v;
+        if (a == "--help" || a == "-h") o.help = true;
+        else if (a == "--list") o.list = true;
+        else if (a == "--all") o.all = true;
+        else if (a == "--restart") o.restart = true;
+        else if (a == "--yes" || a == "-y") o.yes = true;
+        else if (a == "--scan-peak") o.scan = true;
+        else if (a == "--format") { if (! value (o.format)) return false; }
+        else if (a == "--out") { if (! value (o.out)) return false; }
+        else if (a == "--files") { if (! value (o.container)) return false; }
+        else if (a == "--data") { if (! value (o.data)) return false; }
+        else if (a == "--check") { if (! value (o.check)) return false; }
+        else if (a == "--bank") { if (! value (v)) return false; o.banks.push_back (v); }
+        else if (a == "--program") { if (! value (v)) return false; o.programs.push_back (v); }
+        else if (a == "--rate") { if (! number (o.rate)) return false; }
+        else if (a == "--jobs") { if (! number (o.jobs)) return false; }
+        else { problem = "Unknown option " + a + ". Try --help."; return false; }
+    }
+    if (o.rate != 44100 && o.rate != 48000 && o.rate != 88200 && o.rate != 96000) { problem = "--rate must be 44100, 48000, 88200 or 96000."; return false; }
+    if (o.container != "wav" && o.container != "flac") { problem = "--files must be flac or wav."; return false; }
+    if (! o.format.empty() && std::none_of (std::begin (kFormats), std::end (kFormats), [&] (const Format& f) { return o.format == f.id; }))
+    { problem = "--format must be pack, quad or mono."; return false; }
+    return true;
+}
+
+Bytes readFile (const fs::path& p)
+{
+    std::ifstream in (p, std::ios::binary);
+    return Bytes (std::istreambuf_iterator<char> (in), {});
+}
+
+fs::path findData (const Options& o, const char* self)
+{
+    if (! o.data.empty()) return o.data;
+    std::error_code error;
+    auto exe = fs::canonical ("/proc/self/exe", error);
+    if (error) exe = fs::absolute (self, error);
+    for (const auto& folder : { exe.parent_path(), exe.parent_path() / "data", fs::current_path() })
+        if (fs::exists (folder / "Vapor7.irdata", error)) return folder / "Vapor7.irdata";
+    return {};
+}
+
+std::vector<int> choose (const vapor::Generator& g, const Options& o, std::string& problem)
+{
+    const auto bare = [] (std::string s) { s = lower (s); s.erase (std::remove (s.begin(), s.end(), ' '), s.end()); return s; };
+    std::set<int> inBanks, picked;
+    for (const auto& b : o.banks)
+    {
+        const size_t before = inBanks.size();
+        for (int i = 0; i < g.size(); ++i) if (lower (bankOf (g.program (i).name)) == bare (b)) inBanks.insert (i);
+        if (inBanks.size() == before) { problem = "There is no bank called \"" + b + "\". Use --list to see them."; return {}; }
+    }
+    if (o.banks.empty()) for (int i = 0; i < g.size(); ++i) inBanks.insert (i);
+    for (const auto& p : o.programs)
+    {
+        const size_t before = picked.size();
+        for (int i : inBanks) if (bare (g.program (i).name).find (bare (p)) != std::string::npos) picked.insert (i);
+        if (picked.size() == before) { problem = "No program" + std::string (o.banks.empty() ? "" : " in that bank") + " has \"" + p + "\" in its name. Use --list to see them."; return {}; }
+    }
+    if (o.programs.empty()) picked = inBanks;
+    return { picked.begin(), picked.end() };
+}
+
+// ---- menu
+
+bool ask (const std::string& question, std::string& answer)
+{
+    std::cout << question << std::flush;
+    if (! std::getline (std::cin, answer) || stopping) return false;
+    while (! answer.empty() && std::isspace ((unsigned char) answer.back())) answer.pop_back();
+    while (! answer.empty() && std::isspace ((unsigned char) answer.front())) answer.erase (answer.begin());
+    return true;
+}
+
+bool menu (const vapor::Generator& g, Options& o)
+{
+    std::string a;
+    std::cout << "\n" << terminal.strong ("What would you like to make?") << "\n\n";
+    for (size_t i = 0; i < std::size (kFormats); ++i) std::cout << "  " << terminal.accent (std::to_string (i + 1)) << "  " << kFormats[i].title << "\n";
+    while (o.format.empty())
+    {
+        if (! ask ("\nNumber [1]: ", a)) return false;
+        if (a.empty()) a = "1";
+        if (a.size() == 1 && a[0] >= '1' && a[0] < '1' + (int) std::size (kFormats)) o.format = kFormats[a[0] - '1'].id;
+        else std::cout << "Please type a number from 1 to " << std::size (kFormats) << ".\n";
+    }
+    std::vector<std::string> banks;
+    std::map<std::string, int> sizes;
+    for (int i = 0; i < g.size(); ++i) { const auto b = bankOf (g.program (i).name); if (sizes[b]++ == 0) banks.push_back (b); }
+    std::cout << "\n" << terminal.strong ("Which programs?") << "\n\n  " << terminal.accent (" 0") << "  All " << g.size() << " programs\n";
+    for (size_t i = 0; i < banks.size(); ++i) std::cout << "  " << terminal.accent ((i < 9 ? " " : "") + std::to_string (i + 1)) << "  " << spaced (banks[i]) << terminal.faint (" (" + std::to_string (sizes[banks[i]]) + ")") << "\n";
+    while (true)
+    {
+        if (! ask ("\nNumbers with spaces between them, or part of a program's name [0]: ", a)) return false;
+        o.banks.clear(); o.programs.clear(); o.all = a.empty() || a == "0";
+        if (o.all) break;
+        std::istringstream words (a);
+        bool numbers = true;
+        for (std::string w; words >> w;)
+        {
+            if (w.find_first_not_of ("0123456789") != std::string::npos || w.size() > 3) { numbers = false; break; }
+            const int n = std::stoi (w);
+            if (n < 1 || n > (int) banks.size()) { numbers = false; break; }
+            o.banks.push_back (banks[(size_t) n - 1]);
+        }
+        if (! numbers) { o.banks.clear(); o.programs = { a }; }
+        std::string problem;
+        if (! choose (g, o, problem).empty()) break;
+        std::cout << "Nothing matches \"" << a << "\". Try again.\n";
+    }
+    if (o.out.empty() && ! ask ("\nFolder to write to [Vapor]: ", o.out)) return false;
+    return true;
+}
+
+// ---- rendering
+
+struct Job { int program = 0, take = 1; double work = 0; };
+
+struct Store
+{
+    std::vector<vapor::Pair> takes;
+    int missing = 0;
+    Bytes ready;
+    bool done = false;
+};
+
+int defaultJobs() { return std::max (2, (int) std::thread::hardware_concurrency() / 4); }
+
+double seconds (const vapor::Program& p) { return (double) p.head.frames / p.head.fs + (double) p.tail.frames / p.tail.fs; }
+
+std::vector<const float*> pointers (const vapor::Impulse& x) { return { x.path[0].data(), x.path[1].data(), x.path[2].data(), x.path[3].data() }; }
+
+float peakOf (const vapor::Impulse& x) { float m = 0; for (const auto& p : x.path) for (float v : p) m = std::max (m, std::abs (v)); return m; }
+
+vapor::Impulse toMono (const vapor::Impulse& x)
+{
+    vapor::Impulse y = x;
+    for (size_t c = 0; c < 2; ++c) for (size_t i = 0; i < x.path[c].size(); ++i) y.path[c][i] += x.path[c + 2][i];
+    return y;
+}
+
+Bytes packEntry (const vapor::Program& p, const std::vector<vapor::Pair>& takes, int rate)
+{
+    float peak = 0;
+    for (const auto& t : takes) peak = std::max ({ peak, peakOf (t.head), peakOf (t.tail) });
+    const double trim = std::min (1.0, kPackPeak / std::max (peak, 1e-9f));
+    pack::Entry e { p.name, (float) (20 * std::log10 (96000.0 / rate / trim)), p.earlyDb, p.lateDb, p.masterDb, {} };
+    for (const auto& t : takes)
+    {
+        pack::Take k { t.head.frames, t.tail.frames, {}, {} };
+        for (int part = 0; part < 2; ++part)
+        {
+            const auto& x = part == 0 ? t.head : t.tail;
+            auto& to = part == 0 ? k.head : k.tail;
+            to = encode::flac (pointers (x), x.frames, rate, trim);
+        }
+        e.takes.push_back (std::move (k));
+    }
+    return e.bytes();
+}
+
+int run (const vapor::Generator& g, const Options& o, const std::vector<int>& chosen, uint32_t dataSum)
+{
+    const auto format = *std::find_if (std::begin (kFormats), std::end (kFormats), [&] (const Format& f) { return o.format == f.id; });
+    const bool packed = format.kind == Kind::pack;
+    const int rate = o.rate, takes = packed ? vapor::kTakes : 1;
+    const fs::path folder = o.out.empty() ? fs::path ("Vapor") : fs::path (o.out);
+    std::error_code error;
+    fs::create_directories (folder, error);
+    if (error) { std::cerr << terminal.bad ("Cannot make the folder ") << folder.string() << "\n"; return 1; }
+
+    double bytes = 0;
+    for (int i : chosen) bytes += seconds (g.program (i)) * takes * (rate * (packed || o.container == "flac" ? 7.5 : format.kind == Kind::mono ? 6.0 : 12.0));
+    const auto room = fs::space (folder, error);
+    std::cout << "\n  Make      " << format.title << "\n  Programs  " << chosen.size() << "\n  Folder    " << fs::absolute (folder).string() << "\n  Size      about " << sizeText (bytes);
+    if (! error) std::cout << terminal.faint (" (" + sizeText ((double) room.available) + " free)");
+    std::cout << "\n";
+    if (! error && (double) room.available < bytes * 1.1) { std::cerr << terminal.bad ("\nThere is not enough free space there.") << " Choose another folder with --out.\n"; return 1; }
+    if (! o.yes)
+    {
+        std::string a;
+        if (! ask ("\nStart? [Y/n] ", a) || (! a.empty() && lower (a)[0] != 'y')) { std::cout << "Nothing was made.\n"; return 0; }
+    }
+
+    std::unique_ptr<pack::Writer> writer;
+    const fs::path target = folder / "Vapor7.irpack";
+    const fs::path sets = folder / (format.kind == Kind::mono ? "Mono to stereo" : "True stereo"), note = sets / ".vapor";
+    const std::string extension = "." + o.container, signature = std::to_string (dataSum) + " " + format.id + " " + std::to_string (rate) + " " + o.container + "\n";
+    std::set<int> finished;
+    const auto fileFor = [&] (int i) { return sets / (g.program (i).name + extension); };
+    if (packed)
+    {
+        if (fs::exists (target) && ! o.restart) { std::cerr << "\n" << target.string() << " already exists. Add --restart to make it again.\n"; return 1; }
+        uint32_t sum = dataSum;
+        for (int i : chosen) sum = pack::crc32 ((const uint8_t*) g.program (i).name.data(), g.program (i).name.size(), sum);
+        writer = std::make_unique<pack::Writer> (target, pack::Settings { sum, (uint8_t) 1, (uint32_t) rate, (uint8_t) takes, (uint16_t) chosen.size() });
+        std::string problem;
+        if (! writer->open (o.restart, problem)) { std::cerr << "\n" << terminal.bad (problem) << "\n"; return 1; }
+        for (int i : chosen) if (writer->has (g.program (i).name)) finished.insert (i);
+    }
+    else
+    {
+        fs::create_directories (sets);
+        const auto old = readFile (note);
+        const bool same = std::string (old.begin(), old.end()) == signature;
+        if (same && ! o.restart) for (int i : chosen) if (fs::exists (fileFor (i))) finished.insert (i);
+        if (! same) std::ofstream (note, std::ios::binary) << signature;
+    }
+    if (! finished.empty()) std::cout << "  Carrying on: " << finished.size() << " of " << chosen.size() << " were finished before.\n";
+
+    std::vector<Job> queue;
+    std::vector<int> order;
+    std::map<int, Store> stores;
+    double total = 0;
+    for (int i : chosen)
+    {
+        if (finished.count (i) != 0) continue;
+        order.push_back (i);
+        auto& s = stores[i];
+        s.takes.resize ((size_t) takes);
+        s.missing = takes;
+        for (int k = 1; k <= takes; ++k) { queue.push_back ({ i, k, seconds (g.program (i)) }); total += queue.back().work; }
+    }
+    Progress progress ((int) chosen.size(), total, (int) finished.size());
+    const int threads = std::max (1, o.jobs > 0 ? o.jobs : defaultJobs());
+    std::mutex lock;
+    size_t next = 0, written = 0;
+    std::atomic<uint64_t> size { packed ? writer->size() : 0 };
+    std::string failure;
+    int clipped = 0;
+    const double setGain = std::pow (10.0, g.setGainDb() / 20.0);
+
+    const auto work = [&] {
+        while (true)
+        {
+            Job job;
+            {
+                std::lock_guard<std::mutex> lk (lock);
+                if (stopping || ! failure.empty() || next == queue.size()) return;
+                job = queue[next++];
+            }
+            try
+            {
+                const auto& p = g.program (job.program);
+                progress.begin (p.name);
+                auto pair = g.render (job.program, job.take, rate, 1);
+                progress.step (job.work, size);
+                auto& store = stores.at (job.program);
+                bool last = false;
+                {
+                    std::lock_guard<std::mutex> lk (lock);
+                    store.takes[(size_t) job.take - 1] = std::move (pair);
+                    last = --store.missing == 0;
+                }
+                if (last)
+                {
+                    Bytes made;
+                    if (packed) made = packEntry (p, store.takes, rate);
+                    else
+                    {
+                        auto x = g.mixed (job.program, store.takes[0]);
+                        if (format.kind == Kind::mono) x = toMono (x);
+                        auto channels = pointers (x);
+                        if (format.kind == Kind::mono) channels.resize (2);
+                        float peak = 0;
+                        for (const auto* c : channels) for (int i = 0; i < x.frames; ++i) peak = std::max (peak, std::abs (c[i]));
+                        made = o.container == "flac" ? encode::flac (channels, x.frames, rate, setGain) : encode::wav (channels, x.frames, rate, setGain);
+                        if (peak * setGain > 1.0) { std::lock_guard<std::mutex> lk (lock); ++clipped; }
+                    }
+                    store.takes.clear();
+                    store.takes.shrink_to_fit();
+                    std::lock_guard<std::mutex> lk (lock);
+                    store.ready = std::move (made);
+                    store.done = true;
+                    while (written < order.size() && stores.at (order[written]).done)
+                    {
+                        const int i = order[written++];
+                        auto& s = stores.at (i);
+                        if (packed) { writer->add (g.program (i).name, s.ready); size = writer->size(); }
+                        else
+                        {
+                            const auto to = fileFor (i);
+                            auto temporary = to;
+                            temporary += ".part";
+                            fs::create_directories (to.parent_path());
+                            std::ofstream file (temporary, std::ios::binary);
+                            file.write ((const char*) s.ready.data(), (std::streamsize) s.ready.size());
+                            file.close();
+                            if (! file) throw std::runtime_error ("Writing failed. Is the disk full?\n  " + to.string());
+                            fs::rename (temporary, to);
+                            size += s.ready.size();
+                        }
+                        s.ready = {};
+                        progress.finished (g.program (i).name, size);
+                    }
+                }
+            }
+            catch (const std::exception& e)
+            {
+                std::lock_guard<std::mutex> lk (lock);
+                if (failure.empty()) failure = e.what();
+                return;
+            }
+        }
+    };
+    std::vector<std::thread> pool;
+    for (int i = 1; i < threads; ++i) pool.emplace_back (work);
+    work();
+    for (auto& t : pool) t.join();
+    progress.clear();
+    if (! failure.empty()) { std::cerr << terminal.bad ("\nStopped: ") << failure << "\nEverything finished so far is kept.\n"; return 1; }
+    if (stopping) { std::cout << "\nStopped with " << progress.programsDone() << " of " << chosen.size() << " programs finished. Run the same again to carry on.\n"; return 130; }
+    if (packed) { std::cout << "\n  Checking the finished pack ...\n"; writer->finish(); }
+    std::cout << "\n" << terminal.good ("Done.") << " " << chosen.size() << (chosen.size() == 1 ? " program, " : " programs, ") << sizeText ((double) size.load()) << ", in " << timeText (progress.seconds()) << ".\n  " << fs::absolute (packed ? target : sets).string() << "\n";
+    if (clipped > 0) std::cout << terminal.bad ("Warning: ") << clipped << " programs were louder than the files can hold and were clipped.\n";
+    return 0;
+}
+
+int scanPeak (const vapor::Generator& g, const std::vector<int>& chosen, const Options& o)
+{
+    std::atomic<size_t> next { 0 };
+    std::mutex lock;
+    float peak = 0;
+    std::string loudest;
+    const auto work = [&] {
+        for (size_t n; (n = next++) < chosen.size() && ! stopping;)
+        {
+            const auto x = g.mixed (chosen[n], g.render (chosen[n], 1, o.rate, 1));
+            const auto y = toMono (x);
+            float m = peakOf (x);
+            for (size_t c = 0; c < 2; ++c) for (float v : y.path[c]) m = std::max (m, std::abs (v));
+            std::lock_guard<std::mutex> lk (lock);
+            if (m > peak) { peak = m; loudest = g.program (chosen[n]).name; }
+        }
+    };
+    std::vector<std::thread> pool;
+    for (int i = 0; i < std::max (1, o.jobs > 0 ? o.jobs : defaultJobs()); ++i) pool.emplace_back (work);
+    for (auto& t : pool) t.join();
+    std::printf ("%.3f dB  %s\n", 20 * std::log10 (peak), loudest.c_str());
+    return 0;
+}
+}
+
+int main (int argc, char** argv)
+{
+    Options o;
+    std::string problem;
+    if (! parse (argc, argv, o, problem)) { std::cerr << terminal.bad (problem) << "\n"; return 2; }
+    if (o.help) { std::cout << kHelp; return 0; }
+    std::signal (SIGINT, onSignal);
+    std::signal (SIGTERM, onSignal);
+    if (! o.check.empty())
+    {
+        const auto r = pack::check (o.check);
+        if (! r.ok) { std::cerr << terminal.bad ("Not a good pack: ") << r.problem << "\n"; return 1; }
+        std::cout << terminal.good ("The pack is complete and undamaged.") << "\n  " << r.programs << " programs, " << r.takes << " takes each, " << r.codec << ", " << r.rate << " Hz, " << sizeText ((double) r.size) << "\n";
+        return 0;
+    }
+    const auto path = findData (o, argv[0]);
+    if (path.empty()) { std::cerr << terminal.bad ("The data file Vapor7.irdata was not found.") << "\nPut it beside this program, or name it with --data.\n"; return 1; }
+    std::error_code error;
+    if (! fs::is_regular_file (path, error)) { std::cerr << terminal.bad ("There is no data file at ") << path.string() << "\n"; return 1; }
+    const auto data = readFile (path);
+    vapor::Generator g;
+    if (data.empty() || ! g.loadFile (data.data(), data.size())) { std::cerr << terminal.bad ("The data file is damaged or from another version: ") << path.string() << "\n"; return 1; }
+    if (o.list)
+    {
+        std::string bank;
+        for (int i = 0; i < g.size(); ++i) { const auto& n = g.program (i).name; if (bankOf (n) != bank) { bank = bankOf (n); std::cout << "\n" << terminal.strong (spaced (bank)) << "\n"; } std::cout << "  " << n.substr (n.find ('/') + 1) << "\n"; }
+        return 0;
+    }
+    if (! o.scan) std::cout << "\n" << terminal.strong ("Vapor") << terminal.faint ("  Vapor7: reverbs modelled on the Bricasti M7. Every sample generated, no recordings inside.") << "\n";
+    if (o.format.empty() && ! o.scan)
+    {
+#ifdef _WIN32
+        const bool person = _isatty (_fileno (stdin)) != 0;
+#else
+        const bool person = isatty (STDIN_FILENO) != 0;
+#endif
+        if (! person && ! terminal.live) { std::cerr << "Say what to make with --format. Try --help.\n"; return 2; }
+        if (! menu (g, o)) { std::cout << "\nNothing was made.\n"; return 130; }
+    }
+    const auto chosen = choose (g, o, problem);
+    if (chosen.empty()) { std::cerr << terminal.bad (problem) << "\n"; return 2; }
+    try { return o.scan ? scanPeak (g, chosen, o) : run (g, o, chosen, pack::crc32 (data.data(), data.size())); }
+    catch (const std::exception& e) { std::cerr << terminal.bad ("\nStopped: ") << e.what() << "\n"; return 1; }
+}
