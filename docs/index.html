@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vapor: generated impulse responses, 221 reverbs modelled on the Bricasti M7</title>
+<meta name="description" content="Free, open source true stereo impulse responses for convolution reverbs. Vapor7 has 221 halls, plates, rooms, chambers and spaces modelled on the Bricasti M7. Every sample is generated.">
+<meta property="og:title" content="Vapor: reverb made from noise">
+<meta property="og:description" content="221 true stereo reverbs modelled on the Bricasti M7. Every sample generated, free and open source.">
+<meta property="og:image" content="https://chmaha.github.io/vapor/img/banner.png">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 25h24"/><path d="M6 19c4-5 7 3 11-1s5-2 9 1" opacity=".85"/><path d="M8 13c3-4 6 2 9-1s4-1 7 1" opacity=".6"/><path d="M11 7c2-3 4 1 6-1s2 0 4 1" opacity=".38"/></svg>Vapor</a>
+    <nav aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#programs-all">Programs</a>
+      <a href="#make">Make your own</a>
+      <a href="Vapor-Manual.pdf">Manual</a>
+      <a class="keep" href="#download">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="hero">
+  <div class="wrap">
+    <h1>Reverb made from noise</h1>
+    <p class="lead">Vapor generates impulse responses for convolution reverbs. The first set, Vapor7, has 221 true stereo halls, plates, rooms and chambers modelled on the Bricasti M7. Every sample is generated, with no recordings inside.</p>
+    <div class="cta">
+      <a class="btn main" href="#download">Download</a>
+      <a class="btn ghost" href="https://github.com/chmaha/vapor">Source on GitHub</a>
+    </div>
+  </div>
+  <canvas id="decay" role="img" aria-label="Illustration of a reverb decaying: ridges of noise that start tall at the back and sink to nothing towards the front, the high frequencies first"></canvas>
+  <div class="take"><span id="takeno" aria-live="polite">Take 1 of 8</span><button class="btn ghost" id="again" type="button">Generate another take</button></div>
+</div>
+
+<div class="band">
+  <ul class="figures wrap">
+    <li><b>221</b><span>reverbs in eleven banks</span></li>
+    <li><b>8</b><span>takes of each, all different</span></li>
+    <li><b>4</b><span>channels, true stereo</span></li>
+    <li><b>12.8 MB</b><span>of data makes all of them</span></li>
+  </ul>
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <div class="head">
+      <h2>The same room, new every time</h2>
+      <p>A late reverb is close to noise that fades in a particular way. Vapor stores the way it fades and makes the noise fresh. Two takes of one program share their decay, tone and width, yet no two are alike.</p>
+    </div>
+    <div class="steps">
+      <div>
+        <svg viewBox="0 0 320 150" aria-hidden="true"><g id="noise" stroke="#a8cbd8" stroke-width="2.4" stroke-linecap="round"></g></svg>
+        <h3>Start with noise</h3>
+        <p>Plain random noise, split into narrow bands from the lowest bass to the top treble.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 320 150" fill="none" stroke="#a8cbd8" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M8 12C60 40 150 112 312 128"/><path d="M8 34C50 70 120 122 312 137" opacity=".65"/><path d="M8 62C40 98 90 132 312 143" opacity=".38"/><path d="M8 146h304" stroke="#40545e" stroke-width="1.6"/></svg>
+        <h3>Shape every band</h3>
+        <p>Each band follows its stored loudness over time. The four paths of a true stereo reverb each have their own, with early reflections and tail kept apart.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 320 150" aria-hidden="true"><g id="shaped" stroke="#e6f1f5" stroke-width="2.4" stroke-linecap="round"></g></svg>
+        <h3>Check and correct</h3>
+        <p>The bands are added together, measured and corrected three times, until the result fades as the data says it should.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="field" id="close">
+  <div class="wrap score">
+    <div class="head">
+      <h2>How close is it?</h2>
+      <p>We compared Vapor7 with existing M7 impulse responses on the room-acoustic measures of ISO 3382: decay time, clarity, loudness and width, in eight octaves. The score is the share of results that differ by less than a listener is expected to notice.</p>
+    </div>
+    <div>
+      <div class="meter"><div><span>Vapor7 against the M7 responses</span><b>91 %</b></div><i style="width:91%"></i></div>
+      <div class="meter ref"><div><span>Two takes of the M7 responses against each other</span><b>93 %</b></div><i style="width:93%"></i></div>
+      <p class="small">Average of all 221 programs, on takes that were not used to choose the final versions. The lowest program scores 80 %. Measures are not ears, so please judge by listening.</p>
+    </div>
+  </div>
+</section>
+
+<section id="formats">
+  <div class="wrap">
+    <div class="head"><h2>Three ways to use it</h2></div>
+    <div class="kinds">
+      <div class="kind"><h3>Sublime7 pack</h3><p>One file with eight takes of every program, made for <a href="https://chmaha.github.io/sublime7/">Sublime7</a>, the free true stereo and surround convolution reverb. Sublime7 moves between the takes as it plays. Support for packs is coming in its next version. <a href="https://github.com/chmaha/sublime7">Sublime7 is open source too</a>.</p><p class="size">1.4 GB<small>.irpack</small></p></div>
+      <div class="kind"><h3>True stereo</h3><p>One four-channel file for each program (left to left, left to right, right to left, right to right), for any convolution reverb that takes true stereo files.</p><p class="size">117 MB<small>221 FLAC files</small></p></div>
+      <div class="kind"><h3>Mono to stereo</h3><p>One two-channel file for each program. Works in practically every convolution reverb, and suits mono tracks and sends.</p><p class="size">62 MB<small>221 FLAC files</small></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="field" id="programs-all">
+  <div class="wrap">
+    <div class="head">
+      <h2>All 221 programs</h2>
+      <p>The bar and the figure show the reverb time of each generated program at middle frequencies.</p>
+    </div>
+    <div class="find">
+      <input id="q" type="search" placeholder="Search, for example church" aria-label="Search programs" autocomplete="off">
+      <select id="bank" aria-label="Bank"><option value="">All banks</option></select>
+    </div>
+    <p class="small" id="count" aria-live="polite" style="margin-bottom:8px"></p>
+    <ul class="programs" id="programs"></ul>
+    <button class="btn ghost more" id="more" type="button">Show all programs</button>
+  </div>
+</section>
+
+<section id="make">
+  <div class="wrap run">
+    <div>
+      <div class="head" style="margin:0">
+        <h2>Make your own files</h2>
+        <p>The ready-made sets suit most people. The small <code>vapor</code> program makes the same files on your computer, and lets you choose the programs, the sample rate and the format.</p>
+      </div>
+      <ol>
+        <li>Download and unpack the zip for your system. The data file is already inside.</li>
+        <li>Open a terminal in that folder.</li>
+        <li>Run <code>vapor</code> on its own and it asks what you want, or type one of these commands.</li>
+      </ol>
+      <p>Stopped halfway? Run the same command again and it carries on. The <a href="Vapor-Manual.pdf">manual</a> covers every option.</p>
+    </div>
+    <div class="term">
+      <div class="tabs" role="tablist" aria-label="System">
+        <button role="tab" type="button" data-os="windows">Windows</button><button role="tab" type="button" data-os="macos">macOS</button><button role="tab" type="button" data-os="linux">Linux</button>
+      </div>
+      <div class="ex">
+        <p>Answer a few questions</p><pre><code data-args=""></code></pre>
+        <p>One program in true stereo</p><pre><code data-args=' --format quad --program "West Church"'></code></pre>
+        <p>A whole bank, mono to stereo</p><pre><code data-args=" --format mono --bank Halls1"></code></pre>
+        <p>All plates as 96 kHz WAV files</p><pre><code data-args=" --format quad --bank Plates1 --bank Plates2 --files wav --rate 96000"></code></pre>
+        <p>The complete pack for Sublime7</p><pre><code data-args=" --format pack --all"></code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="field" id="download">
+  <div class="wrap">
+    <div class="head">
+      <h2>Download</h2>
+      <p id="soon">The first release is on its way.</p>
+    </div>
+    <h3 style="margin-bottom:16px">Ready-made sets</h3>
+    <div class="gets">
+      <a data-asset="Vapor7.irpack" href="https://github.com/chmaha/vapor/releases"><b>Sublime7 pack</b>1.4 GB, eight takes</a>
+      <a data-asset="True-stereo" href="https://github.com/chmaha/vapor/releases"><b>True stereo</b>117 MB, four channels</a>
+      <a data-asset="Mono-to-stereo" href="https://github.com/chmaha/vapor/releases"><b>Mono to stereo</b>62 MB, two channels</a>
+    </div>
+    <h3 style="margin-bottom:16px">The vapor program, with its data file</h3>
+    <div class="cta">
+      <a class="btn ghost" data-asset="windows" href="https://github.com/chmaha/vapor/releases">Windows</a>
+      <a class="btn ghost" data-asset="macos" href="https://github.com/chmaha/vapor/releases">macOS</a>
+      <a class="btn ghost" data-asset="linux" href="https://github.com/chmaha/vapor/releases">Linux</a>
+      <a class="btn ghost" href="Vapor-Manual.pdf">PDF manual</a>
+    </div>
+  </div>
+</section>
+
+<section id="questions">
+  <div class="wrap">
+    <div class="head"><h2>Questions</h2></div>
+    <details><summary>Are these recordings of a Bricasti M7?</summary><p>No. The models were fitted to measurements of existing M7 impulse responses: how loud each band is over time, how fast it fades and how the channels relate. The files are then generated from noise to match those numbers. No recorded sample is stored or played.</p></details>
+    <details><summary>Can I use them in commercial music?</summary><p>Yes. There is nothing to pay and no credit to give.</p></details>
+    <details><summary>Which one should I download?</summary><p>For Sublime7, the pack. For another reverb that accepts four-channel true stereo files, the true stereo set. If you are not sure, mono to stereo works almost everywhere.</p></details>
+    <details><summary>Can Vapor copy other reverbs?</summary><p>Not yet. The program turns finished data files into impulse responses, and Vapor7 is the first data file.</p></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="links"><a href="https://github.com/chmaha/vapor">Source on GitHub</a><a href="Vapor-Manual.pdf">PDF manual</a><a href="https://chmaha.github.io/sublime7/">Sublime7</a><a href="https://github.com/chmaha/vapor/issues">Report a problem</a></div>
+    <p>Vapor is free software under the GNU General Public License, version 3. It is not affiliated with or endorsed by Bricasti Design. Bricasti and M7 are named only to say what Vapor7 is modelled on.</p>
+  </div>
+</footer>
+<script>
+{
+  const bars = (id, fall) => { let s = ""; for (let i = 0; i < 52; i++) { const a = (18 + 46 * Math.random()) * (fall ? Math.exp(-i / 15) * 1.15 : 1) + 1; s += `<path d="M${8 + i * 6} ${75 - a}V${75 + a}"/>`; } document.getElementById(id).innerHTML = s; };
+  bars("noise", false); bars("shaped", true);
+}
+</script>
+<script src="js/programs.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

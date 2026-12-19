@@ -1,3 +1,6 @@
 build/
 *.irdata
 *.irpack
+docs/img/banner.html
+docs/manual/manual.html
+__pycache__/

@@ -1,32 +1,118 @@
+![Vapor: reverb made from noise](docs/img/banner.png)
+
 # Vapor
 
-Vapor generates reverb impulse responses from a small data file. Every sample is generated; there are no recordings inside.
+**[Website](https://chmaha.github.io/vapor/)** · **[PDF manual](https://chmaha.github.io/vapor/Vapor-Manual.pdf)** · **[Downloads](https://github.com/chmaha/vapor/releases)**
 
-The first set, **Vapor7**, has 221 reverbs modelled on the Bricasti M7. The models were fitted to measurements of existing impulse responses.
+Vapor generates impulse responses for convolution reverbs. The first set, **Vapor7**, has 221 true stereo halls, plates, rooms, chambers and spaces modelled on the Bricasti M7. Every sample is generated from noise, with no recordings inside.
 
-## What it makes
+## Which download?
 
-| Format | For |
-|---|---|
-| `pack` | One `.irpack` file with eight takes of every reverb, made for **[Sublime7](https://chmaha.github.io/sublime7/)** ([source](https://github.com/chmaha/sublime7)), the free true stereo and surround convolution reverb. Sublime7 moves between the eight takes while it plays. |
-| `quad` | True stereo FLAC or WAV files, 4 channels (LL LR RL RR), for any convolution reverb that takes true stereo files |
-| `mono` | Mono to stereo FLAC or WAV files, 2 channels, for any convolution reverb |
+| Your reverb | Download | What you get |
+|---|---|---|
+| [Sublime7](https://chmaha.github.io/sublime7/) ([source](https://github.com/chmaha/sublime7)) | `Vapor7.irpack`, 1.4 GB | One file with eight takes of all 221 programs |
+| Takes true stereo files | True stereo set, 117 MB | 221 FLAC files with four channels (LL LR RL RR) |
+| Anything else | Mono to stereo set, 62 MB | 221 FLAC files with two channels |
 
-Support for `.irpack` files is coming to Sublime7; released versions cannot load them yet. The layout is documented in [cli/pack.h](cli/pack.h), so other programs can read them too.
+Sublime7 is a free true stereo and surround convolution reverb that moves between the takes as it plays. Support for `.irpack` files is coming; versions released before Vapor cannot open them.
 
-## Build
+The ready-made files are at 48 kHz. To choose the programs, the sample rate or the format, use the `vapor` program.
 
+## Make your own files
+
+Download the zip for Windows, macOS or Linux, unpack it and open a terminal in the folder. On Windows, type `.\vapor` instead of `./vapor`.
+
+```sh
+./vapor
 ```
+
+On its own, it asks what you want. You can also say it all in one line:
+
+```sh
+# One program in true stereo: Vapor/True stereo/Spaces1/04 West Church.flac
+./vapor --format quad --program "West Church"
+
+# Everything with "plate" in its name, mono to stereo
+./vapor --format mono --program plate
+
+# One program of one bank, where several banks use the same name
+./vapor --format quad --bank Halls1 --program "Large Hall"
+
+# Two whole banks as 96 kHz WAV files
+./vapor --format quad --bank Plates1 --bank Plates2 --files wav --rate 96000
+
+# All 221 programs, in a folder you choose
+./vapor --format quad --all --out "My reverbs"
+
+# The complete pack for Sublime7
+./vapor --format pack --all
+
+# List the programs; check a pack
+./vapor --list
+./vapor --check Vapor7.irpack
+```
+
+Stopped with Ctrl+C? Run the same command again and it carries on. The [manual](https://chmaha.github.io/vapor/Vapor-Manual.pdf) covers every option, loading the files into a reverb, and what to do about the security warnings on macOS and Windows.
+
+## How it works
+
+A late reverb is close to noise that fades in a particular way. Vapor stores the way it fades and makes the noise fresh.
+
+1. **Start with noise**, split into bands a third of an octave wide.
+2. **Shape every band** to its stored loudness over time, separately for the four paths of a true stereo reverb and for early reflections and tail.
+3. **Check and correct**: add the bands together, measure the result and put each band back on its curve, three times over.
+
+The models were fitted to measurements of existing M7 impulse responses. The data file, 12.8 MB for all 221 programs, holds loudness, decay rates, arrival times and how the channels relate. It holds no recorded samples.
+
+### How close is it?
+
+On the room-acoustic measures of ISO 3382 (decay time, clarity, loudness and width, in eight octaves), this is the share of results that differ by less than a listener is expected to notice:
+
+| Average of 221 programs | Score |
+|---|---|
+| Vapor7 against the M7 responses | <!--VAPOR-->91<!----> % |
+| Two takes of the M7 responses against each other | <!--REF-->93<!----> % |
+| Lowest program of Vapor7 | <!--WORST-->80<!----> % |
+
+The Vapor7 scores come from takes that were not used to choose the final versions. Measures are not ears, so please judge by listening.
+
+## Build from source
+
+You need CMake 3.16 or newer and a C++17 compiler.
+
+```sh
 git clone --recurse-submodules https://github.com/chmaha/vapor.git
 cd vapor
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --target vapor_cli
+cmake --build build --config Release --target vapor_cli
 ```
 
-`build/vapor --help` lists every option. The tool needs the data file `Vapor7.irdata`.
+Then put `Vapor7.irdata` from the [releases page](https://github.com/chmaha/vapor/releases) beside the program.
+
+| Folder | What is in it |
+|---|---|
+| `generator/` | The generator, C++17 without dependencies, for use in other programs. [vapor.h](generator/vapor.h) is the interface and [capi.cpp](generator/capi.cpp) the C one. |
+| `cli/` | The `vapor` program. [pack.h](cli/pack.h) describes the `.irpack` layout. |
+| `docs/` | The website and the manual, filled in by `tools/docs.py` |
+
+To use the generator in your own program:
+
+```cpp
+#include "vapor.h"
+
+vapor::Generator g;
+if (g.loadFile (data, size))
+{
+    const int hall = g.find ("Halls1/01 Large Hall");
+    const vapor::Pair pair = g.render (hall, 1, 48000);
+    const vapor::Impulse ir = g.mixed (hall, pair);
+}
+```
+
+`ir.path` holds the four channels LL, LR, RL and RR. The ready-made files are also turned up or down by the set's own gain, `g.setGainDb()`, in decibels.
 
 ## Licence
 
-GPL-3.0. See [LICENSE](LICENSE). FLAC, in `thirdparty/flac`, has its own licence.
+Vapor is free software under the [GNU General Public License, version 3](LICENSE). You may use the impulse responses in any music, free or paid, without credit. FLAC files are written with [libFLAC](https://github.com/xiph/flac), which has its own licence.
 
 Vapor is not affiliated with or endorsed by Bricasti Design. Bricasti and M7 are named only to say what Vapor7 is modelled on.
