@@ -70,13 +70,12 @@ The models were fitted to measurements of existing M7 impulse responses. The dat
 
 On the room-acoustic measures of ISO 3382 (decay time, clarity, loudness and width, in eight octaves), this is the share of results that differ by less than a listener is expected to notice:
 
-| Average of 221 programs | Score |
-|---|---|
-| Vapor7 against the M7 responses | <!--VAPOR-->91<!----> % |
-| Two takes of the M7 responses against each other | <!--REF-->93<!----> % |
-| Lowest program of Vapor7 | <!--WORST-->80<!----> % |
+| All 221 programs | Average | Lowest program |
+|---|---|---|
+| Vapor7 against the M7 responses | <!--VAPOR-->91<!----> % | <!--LOWEST-->75<!----> % |
+| Takes of the M7 responses against each other | <!--REF-->93<!----> % | <!--REFLOWEST-->77<!----> % |
 
-The Vapor7 scores come from takes that were not used to choose the final versions. Measures are not ears, so please judge by listening.
+Some programs, mostly small rooms, differ noticeably from one M7 response to the next, so the lowest scores have a natural limit. The Vapor7 scores come from takes that were not used to choose the final versions. Measures are not ears, so please judge by listening.
 
 ## Build from source
 
