@@ -12,11 +12,12 @@ Vapor generates impulse responses for convolution reverbs. The first set, **Vapo
 |---|---|---|
 | [Sublime7](https://chmaha.github.io/sublime7/) ([source](https://github.com/chmaha/sublime7)) | `Vapor7.irpack`, 1.4 GB | One file with eight takes of all 221 programs |
 | [Convology XT](https://wavearts.com/products/plugins/convology), [KlangFalter](https://github.com/HiFi-LoFi/KlangFalter) and others that take true stereo files | True stereo set, 117 MB | 221 files with four channels (LL LR RL RR), in FLAC or WAV |
+| [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) | [Make it yourself](#make-your-own-files) with `./vapor --format x42 --all`, about 180 MB | One LV2 folder with a stereo and a mono to stereo preset for all 221 programs |
 | Any other convolution reverb | Mono to stereo set, 62 MB | 221 files with two channels, in FLAC or WAV |
 
 Sublime7 is a free true stereo and surround convolution reverb with **Weave** technology: once a second it crossfades to another of the eight takes, picked at random, so the reverb is never exactly the same twice. Support for `.irpack` files is coming; versions released before Vapor cannot open them.
 
-Convology XT (free, Windows and macOS) opens WAV but not FLAC. KlangFalter (free) is available for Linux from [DISTRHO Ports](https://github.com/DISTRHO/DISTRHO-Ports).
+Convology XT (free, Windows and macOS) opens WAV but not FLAC. KlangFalter (free) is available for Linux from [DISTRHO Ports](https://github.com/DISTRHO/DISTRHO-Ports). The x42 convolver (free, Linux, macOS and Windows) also opens the true stereo files directly.
 
 The sizes are for FLAC; the WAV downloads are about three times larger. The ready-made files are at 48 kHz. To choose the programs, the sample rate or the format, use the `vapor` program.
 
