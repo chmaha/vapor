@@ -8,16 +8,18 @@ Vapor generates impulse responses for convolution reverbs. The first set, **Vapo
 
 ## Which download?
 
-**We recommend [Sublime7](https://chmaha.github.io/sublime7/)**, the free true stereo and surround convolution reverb ([source](https://github.com/chmaha/sublime7)). It is the only one that plays all eight takes of a program: its **Weave** technology crossfades to another take every second, picked at random, so the reverb is never exactly the same twice. Other reverbs play one take, which stays the same.
+**Easiest: install [Sublime7](https://chmaha.github.io/sublime7/).** Vapor7 is built in, with all eight takes and Weave. Nothing else to download.
+
+Sublime7 is a free true stereo and surround convolution reverb ([source](https://github.com/chmaha/sublime7)). It is the only one that plays all eight takes of a program: its **Weave** technology crossfades to another take every second, picked at random, so the reverb is never exactly the same twice. Other reverbs play one take, which stays the same.
 
 | Your reverb | Takes | What to get | What is inside |
 |---|---|---|---|
-| ⭐ **[Sublime7](https://chmaha.github.io/sublime7/)**, recommended | **8, with Weave** | `Vapor7.irpack`, 1.4 GB | One file with all 221 programs |
+| ⭐ **[Sublime7](https://chmaha.github.io/sublime7/)**, recommended | **8, with Weave** | [Just Sublime7](https://chmaha.github.io/sublime7/), 1.9.0 or newer | All 221 programs, built in |
 | [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) | 1 | [Make it yourself](#make-your-own-files) with `./vapor --format x42 --all`, about 180 MB | One LV2 folder with a true stereo and a mono to stereo preset for every program |
 | [Convology XT](https://wavearts.com/products/plugins/convology), [KlangFalter](https://github.com/HiFi-LoFi/KlangFalter) and others that take true stereo files | 1 | True stereo set, 116 MB | 221 files with four channels (LL LR RL RR), in FLAC or WAV |
 | Any other convolution reverb | 1 | Mono to stereo set, 62 MB | 221 files with two channels, in FLAC or WAV |
 
-Sublime7 1.9.0 and newer open `.irpack` files: drop the pack on its window. Sublime7 already includes Vapor7 and generates each program when you choose it, so the pack is optional; with it, programs load faster at 44.1 and 48 kHz.
+**Optional extra for Sublime7:** it generates each program when you choose it. With the finished pack, `Vapor7.irpack` (1.4 GB), programs load faster at 44.1 and 48 kHz. Drop the pack on the Sublime7 window.
 
 Convology XT (free, Windows and macOS) opens WAV but not FLAC. KlangFalter (free) is available for Linux from [DISTRHO Ports](https://github.com/DISTRHO/DISTRHO-Ports). The x42 convolver (free, Linux, macOS and Windows) also opens the true stereo files directly.
 
