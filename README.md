@@ -11,12 +11,14 @@ Vapor generates impulse responses for convolution reverbs. The first set, **Vapo
 | Your reverb | Download | What you get |
 |---|---|---|
 | [Sublime7](https://chmaha.github.io/sublime7/) ([source](https://github.com/chmaha/sublime7)) | `Vapor7.irpack`, 1.4 GB | One file with eight takes of all 221 programs |
-| Takes true stereo files | True stereo set, 117 MB | 221 FLAC files with four channels (LL LR RL RR) |
-| Anything else | Mono to stereo set, 62 MB | 221 FLAC files with two channels |
+| [Convology XT](https://wavearts.com/products/plugins/convology), [KlangFalter](https://github.com/HiFi-LoFi/KlangFalter) and others that take true stereo files | True stereo set, 117 MB | 221 files with four channels (LL LR RL RR), in FLAC or WAV |
+| Anything else, such as ReaVerb | Mono to stereo set, 62 MB | 221 files with two channels, in FLAC or WAV |
 
 Sublime7 is a free true stereo and surround convolution reverb that moves between the takes as it plays. Support for `.irpack` files is coming; versions released before Vapor cannot open them.
 
-The ready-made files are at 48 kHz. To choose the programs, the sample rate or the format, use the `vapor` program.
+Convology XT (free, Windows and macOS) opens WAV but not FLAC. KlangFalter (free) is available for Linux from [DISTRHO Ports](https://github.com/DISTRHO/DISTRHO-Ports).
+
+The sizes are for FLAC; the WAV downloads are about three times larger. The ready-made files are at 48 kHz. To choose the programs, the sample rate or the format, use the `vapor` program.
 
 ## Make your own files
 

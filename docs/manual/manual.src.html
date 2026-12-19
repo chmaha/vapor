@@ -14,10 +14,10 @@
   <table>
     <tr><th>Your reverb</th><th>Download</th><th>What you get</th></tr>
     <tr><td><b>Sublime7</b></td><td>Vapor7.irpack, 1.4 GB</td><td>One file with eight takes of all 221 programs</td></tr>
-    <tr><td><b>Takes true stereo files</b></td><td>True stereo set, 117 MB</td><td>221 FLAC files with four channels</td></tr>
-    <tr><td><b>Anything else</b></td><td>Mono to stereo set, 62 MB</td><td>221 FLAC files with two channels</td></tr>
+    <tr><td><b>Takes true stereo files</b></td><td>True stereo set, 117 MB</td><td>221 files with four channels, in FLAC or WAV</td></tr>
+    <tr><td><b>Anything else</b></td><td>Mono to stereo set, 62 MB</td><td>221 files with two channels, in FLAC or WAV</td></tr>
   </table>
-  <p>All of them are on the <a href="https://github.com/chmaha/vapor/releases">releases page</a>. The ready-made files are at 48 kHz. Most reverbs convert them to your project's rate by themselves.</p>
+  <p>All of them are on the <a href="https://github.com/chmaha/vapor/releases">releases page</a>. The sizes are for FLAC; the WAV downloads are about three times larger. Choose WAV if your reverb does not open FLAC. The ready-made files are at 48 kHz. Most reverbs convert them to your project's rate by themselves.</p>
   <div class="toc"><h2>Contents</h2><ol>
     <li><a href="#load">Load the files</a></li><li><a href="#install">Install the vapor program</a></li><li><a href="#first">Your first reverb</a></li><li><a href="#examples">Examples</a></li>
     <li><a href="#options">Every option</a></li><li><a href="#trouble">When something goes wrong</a></li><li><a href="#how">How Vapor works</a></li><li><a href="#list">All 221 programs</a></li><li><a href="#credits">Licence and credits</a></li>
@@ -32,16 +32,19 @@
   <h2>True stereo files</h2>
   <p>A true stereo reverb has four paths, because each input feeds both outputs. The files keep them in this order:</p>
   <table>
-    <tr><th>Channel</th><th>From</th><th>To</th></tr>
-    <tr><td>1</td><td>Left input</td><td>Left output</td></tr><tr><td>2</td><td>Left input</td><td>Right output</td></tr>
-    <tr><td>3</td><td>Right input</td><td>Left output</td></tr><tr><td>4</td><td>Right input</td><td>Right output</td></tr>
+    <tr><th>Channel 1</th><th>Channel 2</th><th>Channel 3</th><th>Channel 4</th></tr>
+    <tr><td>Left to left</td><td>Left to right</td><td>Right to left</td><td>Right to right</td></tr>
   </table>
-  <p>If your reverb asks for two stereo files, use channels 1 and 2 as the left file and 3 and 4 as the right one. This is the order Steinberg's REVerence uses. If voices on one side come out of the other, your reverb expects channels 2 and 3 the other way round.</p>
+  <p>If your reverb asks for two stereo files, use channels 1 and 2 as the left file and 3 and 4 as the right one. Convology XT, KlangFalter and Steinberg's REVerence all use this order. If voices on one side come out of the other, your reverb expects channels 2 and 3 the other way round.</p>
   <h2>Mono to stereo files</h2>
   <p>These have a left and a right channel. They work in practically every convolution reverb and are exact for mono sources. With a stereo source, most reverbs play the left input through the left channel and the right input through the right, so each side stays on its own side.</p>
-  <h2>ReaVerb in REAPER</h2>
-  <ol><li>Add ReaVerb to a track or a send.</li><li>Press Add, choose File, and pick a file from the <b>mono to stereo</b> set.</li><li>For a send, turn Dry all the way down. Set Wet to taste.</li></ol>
-  <p>ReaVerb can load the true stereo files too, but you have to set up its inputs and outputs for four channels by hand. The mono to stereo set is the easy way.</p>
+  <h2>Other reverbs that work well</h2>
+  <table>
+    <tr><th>Reverb</th><th>Systems</th><th>Use</th></tr>
+    <tr><td><a href="https://wavearts.com/products/plugins/convology">Convology XT</a>, free</td><td>Windows, macOS</td><td>The true stereo set in WAV. It does not open FLAC files.</td></tr>
+    <tr><td><a href="https://github.com/HiFi-LoFi/KlangFalter">KlangFalter</a>, free</td><td>Linux (from <a href="https://github.com/DISTRHO/DISTRHO-Ports">DISTRHO Ports</a>), macOS</td><td>The true stereo set in WAV, on a stereo track</td></tr>
+    <tr><td>ReaVerb in REAPER</td><td>All three</td><td>The mono to stereo set. It loads true stereo files too, but you have to set up its inputs and outputs by hand.</td></tr>
+  </table>
   <h2>Getting the balance right</h2>
   <ul>
     <li>Turn off any option that normalises the file's level. The programs already have the right levels next to each other.</li>
