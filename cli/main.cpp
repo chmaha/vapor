@@ -201,7 +201,7 @@ Vapor7, the first set, is modelled on the Bricasti M7. Vapor is not affiliated w
   --rate R        44100, 48000, 88200 or 96000 (default: 48000)
   --jobs N        reverbs to generate at once (default: a quarter of the processor's
                   threads; more is usually slower, as memory becomes the limit)
-  --set NAME      which set, when there are several data files beside this program, such as Vapor7
+  --set NAME      which set, such as Vapor7, or all; asks when there are several data files
   --data FILE     data file (default: the .irdata file beside this program)
   --restart       start again instead of carrying on
   --yes           do not ask before starting
@@ -252,9 +252,9 @@ Bytes readFile (const fs::path& p)
     return Bytes (std::istreambuf_iterator<char> (in), {});
 }
 
-fs::path findData (const Options& o, const char* self, std::string& problem)
+std::vector<fs::path> findData (const Options& o, const char* self, std::string& problem)
 {
-    if (! o.data.empty()) return o.data;
+    if (! o.data.empty()) return { o.data };
     std::error_code error;
     auto exe = fs::canonical ("/proc/self/exe", error);
     if (error) exe = fs::absolute (self, error);
@@ -262,18 +262,17 @@ fs::path findData (const Options& o, const char* self, std::string& problem)
     for (const auto& folder : { exe.parent_path(), exe.parent_path() / "data", fs::current_path() })
         for (fs::directory_iterator it (folder, error), end; ! error && it != end; it.increment (error))
             if (lower (it->path().extension().string()) == ".irdata") sets.emplace (lower (it->path().stem().string()), it->path());
-    if (! o.set.empty())
+    if (sets.empty()) problem = "No data file, such as Vapor7.irdata, was found. Keep it beside this program, or name it with --data.";
+    if (! o.set.empty() && lower (o.set) != "all")
     {
         const auto found = sets.find (lower (o.set));
-        if (found != sets.end()) return found->second;
+        if (found != sets.end()) return { found->second };
         problem = "The data file " + o.set + ".irdata was not found. Keep it beside this program.";
         return {};
     }
-    if (sets.size() == 1) return sets.begin()->second;
-    if (sets.empty()) { problem = "No data file, such as Vapor7.irdata, was found. Keep it beside this program, or name it with --data."; return {}; }
-    problem = "There are several sets. Choose one with --set:";
-    for (const auto& [name, path] : sets) problem += " " + path.stem().string();
-    return {};
+    std::vector<fs::path> out;
+    for (const auto& [name, path] : sets) out.push_back (path);
+    return out;
 }
 
 std::vector<int> choose (const vapor::Generator& g, const Options& o, std::string& problem)
@@ -308,11 +307,62 @@ bool ask (const std::string& question, std::string& answer)
     return true;
 }
 
-bool menu (const vapor::Generator& g, Options& o)
+struct Loaded
+{
+    std::string name;
+    vapor::Generator g;
+    uint32_t sum = 0;
+    std::vector<int> chosen;
+    std::vector<std::string> banks;
+};
+using Sets = std::vector<std::unique_ptr<Loaded>>;
+
+bool person()
+{
+#ifdef _WIN32
+    return _isatty (_fileno (stdin)) != 0;
+#else
+    return isatty (STDIN_FILENO) != 0;
+#endif
+}
+
+bool pickSets (std::vector<fs::path>& sets)
 {
     std::string a;
+    std::cout << "\n" << terminal.strong ("Which set?") << "\n\n  " << terminal.accent ("0") << "  All " << sets.size() << " sets\n";
+    for (size_t i = 0; i < sets.size(); ++i) std::cout << "  " << terminal.accent (std::to_string (i + 1)) << "  " << sets[i].stem().string() << "\n";
+    while (true)
+    {
+        if (! ask ("\nNumber [0]: ", a)) return false;
+        if (a.empty() || a == "0") return true;
+        if (a.find_first_not_of ("0123456789") == std::string::npos && a.size() < 4 && std::stoi (a) >= 1 && std::stoi (a) <= (int) sets.size())
+        {
+            sets = { sets[(size_t) std::stoi (a) - 1] };
+            return true;
+        }
+        std::cout << "Please type a number from 0 to " << sets.size() << ".\n";
+    }
+}
+
+std::string titleOf (const Format& format, bool several)
+{
+    if (! several) return format.title;
+    return format.kind == Kind::pack ? "IR packs (one .irpack file for each set)" : format.kind == Kind::x42 ? "Presets for the x42 convolver (one LV2 folder for each set)" : format.title;
+}
+
+bool chooseAll (Sets& sets, const Options& o, std::string& problem)
+{
+    bool any = false;
+    for (auto& set : sets) { set->chosen = choose (set->g, o, problem); any = any || ! set->chosen.empty(); }
+    return any;
+}
+
+bool menu (Sets& sets, Options& o)
+{
+    const bool several = sets.size() > 1;
+    std::string a;
     std::cout << "\n" << terminal.strong ("What would you like to make?") << "\n\n";
-    for (size_t i = 0; i < std::size (kFormats); ++i) std::cout << "  " << terminal.accent (std::to_string (i + 1)) << "  " << kFormats[i].title << "\n";
+    for (size_t i = 0; i < std::size (kFormats); ++i) std::cout << "  " << terminal.accent (std::to_string (i + 1)) << "  " << titleOf (kFormats[i], several) << "\n";
     while (o.format.empty())
     {
         if (! ask ("\nNumber [1]: ", a)) return false;
@@ -320,32 +370,52 @@ bool menu (const vapor::Generator& g, Options& o)
         if (a.size() == 1 && a[0] >= '1' && a[0] < '1' + (int) std::size (kFormats)) o.format = kFormats[a[0] - '1'].id;
         else std::cout << "Please type a number from 1 to " << std::size (kFormats) << ".\n";
     }
-    std::vector<std::string> banks;
-    std::map<std::string, int> sizes;
-    for (int i = 0; i < g.size(); ++i) { const auto b = bankOf (g.program (i).name); if (sizes[b]++ == 0) banks.push_back (b); }
-    std::cout << "\n" << terminal.strong ("Which programs?") << "\n\n  " << terminal.accent (" 0") << "  All " << g.size() << " programs\n";
-    for (size_t i = 0; i < banks.size(); ++i) std::cout << "  " << terminal.accent ((i < 9 ? " " : "") + std::to_string (i + 1)) << "  " << spaced (banks[i]) << terminal.faint (" (" + std::to_string (sizes[banks[i]]) + ")") << "\n";
+    struct Bank { Loaded* set; std::string name; int size; };
+    std::vector<Bank> banks;
+    int total = 0;
+    for (auto& set : sets)
+    {
+        const size_t first = banks.size();
+        for (int i = 0; i < set->g.size(); ++i)
+        {
+            const auto b = bankOf (set->g.program (i).name);
+            const auto found = std::find_if (banks.begin() + (std::ptrdiff_t) first, banks.end(), [&] (const Bank& x) { return x.name == b; });
+            if (found == banks.end()) banks.push_back ({ set.get(), b, 1 }); else ++found->size;
+        }
+        total += set->g.size();
+    }
+    std::cout << "\n" << terminal.strong ("Which programs?") << "\n\n  " << terminal.accent (" 0") << "  All " << total << " programs" << (several ? " of all " + std::to_string (sets.size()) + " sets" : "") << "\n";
+    for (size_t i = 0; i < banks.size(); ++i)
+    {
+        if (several && (i == 0 || banks[i].set != banks[i - 1].set)) std::cout << "\n  " << terminal.strong (banks[i].set->name) << "\n";
+        std::cout << "  " << terminal.accent ((i < 9 ? " " : "") + std::to_string (i + 1)) << "  " << spaced (banks[i].name) << terminal.faint (" (" + std::to_string (banks[i].size) + ")") << "\n";
+    }
     while (true)
     {
         if (! ask ("\nNumbers with spaces between them, or part of a program's name [0]: ", a)) return false;
-        o.banks.clear(); o.programs.clear(); o.all = a.empty() || a == "0";
-        if (o.all) break;
+        Options pick;
+        std::string problem;
+        for (auto& set : sets) { set->banks.clear(); set->chosen.clear(); }
         std::istringstream words (a);
         bool numbers = true;
+        if (a.empty() || a == "0") { chooseAll (sets, pick, problem); break; }
         for (std::string w; words >> w;)
         {
             if (w.find_first_not_of ("0123456789") != std::string::npos || w.size() > 3) { numbers = false; break; }
             const int n = std::stoi (w);
             if (n < 1 || n > (int) banks.size()) { numbers = false; break; }
-            o.banks.push_back (banks[(size_t) n - 1]);
+            banks[(size_t) n - 1].set->banks.push_back (banks[(size_t) n - 1].name);
         }
-        if (! numbers) { o.banks.clear(); o.programs = { a }; }
-        std::string problem;
-        if (! choose (g, o, problem).empty()) break;
+        if (numbers)
+        {
+            for (auto& set : sets) if (! set->banks.empty()) { pick.banks = set->banks; set->chosen = choose (set->g, pick, problem); }
+            break;
+        }
+        pick.programs = { a };
+        if (chooseAll (sets, pick, problem)) break;
         std::cout << "Nothing matches \"" << a << "\". Try again.\n";
     }
-    if (o.out.empty() && ! ask ("\nFolder to write to [Vapor]: ", o.out)) return false;
-    return true;
+    return ! o.out.empty() || ask ("\nFolder to write to [Vapor]: ", o.out);
 }
 
 // ---- rendering
@@ -407,29 +477,45 @@ void save (const fs::path& to, const Bytes& bytes)
     fs::rename (temporary, to);
 }
 
-int run (const vapor::Generator& g, const Options& o, const std::vector<int>& chosen, uint32_t dataSum, const std::string& set)
+const Format& formatOf (const Options& o) { return *std::find_if (std::begin (kFormats), std::end (kFormats), [&] (const Format& f) { return o.format == f.id; }); }
+
+fs::path folderOf (const Options& o) { return o.out.empty() ? fs::path ("Vapor") : fs::path (o.out); }
+
+bool confirm (const Sets& sets, const Options& o, int& result)
 {
-    const auto format = *std::find_if (std::begin (kFormats), std::end (kFormats), [&] (const Format& f) { return o.format == f.id; });
+    const auto& format = formatOf (o);
     const bool packed = format.kind == Kind::pack, x42 = format.kind == Kind::x42;
-    const int rate = o.rate, takes = packed ? vapor::kTakes : 1;
-    const fs::path folder = o.out.empty() ? fs::path ("Vapor") : fs::path (o.out);
+    const fs::path folder = folderOf (o);
     std::error_code error;
     fs::create_directories (folder, error);
-    if (error) { std::cerr << terminal.bad ("Cannot make the folder ") << folder.string() << "\n"; return 1; }
-
+    if (error) { std::cerr << terminal.bad ("Cannot make the folder ") << folder.string() << "\n"; result = 1; return false; }
     double bytes = 0;
-    for (int i : chosen) bytes += seconds (g.program (i)) * takes * rate * (packed || o.container == "flac" ? 7.5 : 12.0) * (packed ? 1.0 : format.kind == Kind::mono ? 0.5 : x42 ? 1.5 : 1.0);
+    size_t count = 0;
+    std::string each;
+    for (const auto& set : sets)
+    {
+        for (int i : set->chosen) bytes += seconds (set->g.program (i)) * (packed ? vapor::kTakes : 1) * o.rate * (packed || o.container == "flac" ? 7.5 : 12.0) * (format.kind == Kind::mono ? 0.5 : x42 ? 1.5 : 1.0);
+        count += set->chosen.size();
+        each += (each.empty() ? "" : ", ") + set->name + " " + std::to_string (set->chosen.size());
+    }
     const auto room = fs::space (folder, error);
-    std::cout << "\n  Make      " << format.title << "\n  Programs  " << chosen.size() << "\n  Folder    " << fs::absolute (folder).string() << "\n  Size      about " << sizeText (bytes);
+    std::cout << "\n  Make      " << titleOf (format, sets.size() > 1) << "\n  Programs  " << count << (sets.size() > 1 ? " (" + each + ")" : "") << "\n  Folder    " << fs::absolute (folder).string() << "\n  Size      about " << sizeText (bytes);
     if (! error) std::cout << terminal.faint (" (" + sizeText ((double) room.available) + " free)");
     std::cout << "\n";
-    if (! error && (double) room.available < bytes * 1.1) { std::cerr << terminal.bad ("\nThere is not enough free space there.") << " Choose another folder with --out.\n"; return 1; }
-    if (! o.yes)
-    {
-        std::string a;
-        if (! ask ("\nStart? [Y/n] ", a) || (! a.empty() && lower (a)[0] != 'y')) { std::cout << "Nothing was made.\n"; return 0; }
-    }
+    if (! error && (double) room.available < bytes * 1.1) { std::cerr << terminal.bad ("\nThere is not enough free space there.") << " Choose another folder with --out.\n"; result = 1; return false; }
+    std::string a;
+    if (o.yes || (ask ("\nStart? [Y/n] ", a) && (a.empty() || lower (a)[0] == 'y'))) return true;
+    std::cout << "Nothing was made.\n";
+    result = 0;
+    return false;
+}
 
+int run (const vapor::Generator& g, const Options& o, const std::vector<int>& chosen, uint32_t dataSum, const std::string& set)
+{
+    const auto& format = formatOf (o);
+    const bool packed = format.kind == Kind::pack, x42 = format.kind == Kind::x42;
+    const int rate = o.rate, takes = packed ? vapor::kTakes : 1;
+    const fs::path folder = folderOf (o);
     std::unique_ptr<pack::Writer> writer;
     const fs::path target = folder / (set + ".irpack");
     const fs::path sets = x42 ? folder / (lower (set) + "-ir.lv2") : folder / set / (format.kind == Kind::mono ? "Mono to stereo" : "True stereo"), note = sets / ".vapor";
@@ -613,32 +699,62 @@ int main (int argc, char** argv)
         std::cout << terminal.good ("The pack is complete and undamaged.") << "\n  " << r.programs << " programs, " << r.takes << " takes each, " << r.codec << ", " << r.rate << " Hz, " << sizeText ((double) r.size) << "\n";
         return 0;
     }
-    const auto path = findData (o, argv[0], problem);
-    if (path.empty()) { std::cerr << terminal.bad (problem) << "\n"; return 1; }
-    std::error_code error;
-    if (! fs::is_regular_file (path, error)) { std::cerr << terminal.bad ("There is no data file at ") << path.string() << "\n"; return 1; }
-    const auto data = readFile (path);
-    vapor::Generator g;
-    if (data.empty() || ! g.loadFile (data.data(), data.size())) { std::cerr << terminal.bad ("The data file is damaged or from another version: ") << path.string() << "\n"; return 1; }
+    auto paths = findData (o, argv[0], problem);
+    if (paths.empty()) { std::cerr << terminal.bad (problem) << "\n"; return 1; }
+    const bool asking = o.format.empty() && ! o.scan && ! o.list;
+    if (asking && ! person() && ! terminal.live) { std::cerr << "Say what to make with --format. Try --help.\n"; return 2; }
+    if (! o.scan && ! o.list) std::cout << "\n" << terminal.strong ("Vapor") << terminal.faint ("  Reverbs generated from noise, no recordings inside.") << "\n";
+    if (paths.size() > 1 && o.set.empty() && ! o.list)
+    {
+        if (o.yes || o.scan || ! person())
+        {
+            std::cerr << terminal.bad ("There are several sets.") << " Choose one with --set, or --set all:";
+            for (const auto& p : paths) std::cerr << " " << p.stem().string();
+            std::cerr << "\n";
+            return 2;
+        }
+        if (! pickSets (paths)) { std::cout << "\nNothing was made.\n"; return 130; }
+    }
+    Sets sets;
+    for (const auto& path : paths)
+    {
+        std::error_code error;
+        if (! fs::is_regular_file (path, error)) { std::cerr << terminal.bad ("There is no data file at ") << path.string() << "\n"; return 1; }
+        const auto data = readFile (path);
+        auto set = std::make_unique<Loaded>();
+        if (data.empty() || ! set->g.loadFile (data.data(), data.size())) { std::cerr << terminal.bad ("The data file is damaged or from another version: ") << path.string() << "\n"; return 1; }
+        set->name = path.stem().string();
+        set->sum = pack::crc32 (data.data(), data.size());
+        sets.push_back (std::move (set));
+    }
     if (o.list)
     {
-        std::string bank;
-        for (int i = 0; i < g.size(); ++i) { const auto& n = g.program (i).name; if (bankOf (n) != bank) { bank = bankOf (n); std::cout << "\n" << terminal.strong (spaced (bank)) << "\n"; } std::cout << "  " << n.substr (n.find ('/') + 1) << "\n"; }
+        for (const auto& set : sets)
+        {
+            std::string bank;
+            if (sets.size() > 1) std::cout << "\n" << terminal.accent (set->name) << "\n";
+            for (int i = 0; i < set->g.size(); ++i) { const auto& n = set->g.program (i).name; if (bankOf (n) != bank) { bank = bankOf (n); std::cout << "\n" << terminal.strong (spaced (bank)) << "\n"; } std::cout << "  " << n.substr (n.find ('/') + 1) << "\n"; }
+        }
         return 0;
     }
-    if (! o.scan) std::cout << "\n" << terminal.strong ("Vapor") << terminal.faint ("  " + path.stem().string() + ": " + std::to_string (g.size()) + " reverbs. Every sample generated, no recordings inside.") << "\n";
-    if (o.format.empty() && ! o.scan)
+    if (asking && ! menu (sets, o)) { std::cout << "\nNothing was made.\n"; return 130; }
+    if (! asking) chooseAll (sets, o, problem);
+    sets.erase (std::remove_if (sets.begin(), sets.end(), [] (const auto& set) { return set->chosen.empty(); }), sets.end());
+    if (sets.empty()) { std::cerr << terminal.bad (problem) << "\n"; return 2; }
+    try
     {
-#ifdef _WIN32
-        const bool person = _isatty (_fileno (stdin)) != 0;
-#else
-        const bool person = isatty (STDIN_FILENO) != 0;
-#endif
-        if (! person && ! terminal.live) { std::cerr << "Say what to make with --format. Try --help.\n"; return 2; }
-        if (! menu (g, o)) { std::cout << "\nNothing was made.\n"; return 130; }
+        if (o.scan) return scanPeak (sets[0]->g, sets[0]->chosen, o);
+        int result = 0;
+        if (! confirm (sets, o, result)) return result;
+        int worst = 0;
+        for (const auto& set : sets)
+        {
+            if (sets.size() > 1) std::cout << "\n" << terminal.strong (set->name) << "\n";
+            const int code = run (set->g, o, set->chosen, set->sum, set->name);
+            if (code == 130) return code;
+            worst = std::max (worst, code);
+        }
+        return worst;
     }
-    const auto chosen = choose (g, o, problem);
-    if (chosen.empty()) { std::cerr << terminal.bad (problem) << "\n"; return 2; }
-    try { return o.scan ? scanPeak (g, chosen, o) : run (g, o, chosen, pack::crc32 (data.data(), data.size()), path.stem().string()); }
     catch (const std::exception& e) { std::cerr << terminal.bad ("\nStopped: ") << e.what() << "\n"; return 1; }
 }

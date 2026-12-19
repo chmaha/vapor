@@ -1,0 +1,58 @@
+name: Sets
+
+on:
+  workflow_dispatch:
+    inputs:
+      set:
+        description: Set, also the name of its data file
+        default: Vapor7
+      tag:
+        description: Release that holds the data file and receives the sets
+        default: vapor7-1.0
+
+permissions:
+  contents: write
+
+jobs:
+  make:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { format: quad, files: flac, name: True-stereo-FLAC }
+          - { format: quad, files: wav, name: True-stereo-WAV }
+          - { format: mono, files: flac, name: Mono-to-stereo-FLAC }
+          - { format: mono, files: wav, name: Mono-to-stereo-WAV }
+          - { format: pack, files: flac, name: pack }
+    runs-on: ubuntu-22.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SET: ${{ inputs.set }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+      - name: Build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 4 --target vapor_cli
+          gh release download "$TAG" --pattern "$SET.irdata" --dir build --repo "$GITHUB_REPOSITORY"
+          sha256sum "build/$SET.irdata"
+      - name: Generate
+        run: build/vapor --set "$SET" --format ${{ matrix.format }} --files ${{ matrix.files }} --all --jobs 4 --yes
+      - name: Pack up
+        run: |
+          mkdir dist
+          if [ "${{ matrix.format }}" = pack ]; then
+            build/vapor --check "Vapor/$SET.irpack"
+            mv "Vapor/$SET.irpack" dist/
+          else
+            find Vapor -name .vapor -delete
+            test "$(find Vapor -type f | wc -l)" = "$(build/vapor --set "$SET" --list | grep -c '^  ')"
+            (cd Vapor && zip -qr "../dist/$SET-${{ matrix.name }}.zip" "$SET")
+          fi
+          ls -l dist
+          sha256sum dist/*
+      - name: Add to the release
+        run: gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
