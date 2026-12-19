@@ -41,3 +41,5 @@ td:first-child { white-space: nowrap; padding-right: 6mm; }
 .banks li { margin: 0; display: flex; justify-content: space-between; }
 .banks li span { color: var(--mute); }
 .shot { display: block; width: 138mm; margin: 5mm 0 0; border-radius: 2mm; }
+.best td { background: #eef5f8; }
+.best td:first-child { padding-left: 2mm; }

@@ -8,14 +8,16 @@ Vapor generates impulse responses for convolution reverbs. The first set, **Vapo
 
 ## Which download?
 
-| Your reverb | Download | What you get |
-|---|---|---|
-| [Sublime7](https://chmaha.github.io/sublime7/) ([source](https://github.com/chmaha/sublime7)) | `Vapor7.irpack`, 1.4 GB | One file with eight takes of all 221 programs |
-| [Convology XT](https://wavearts.com/products/plugins/convology), [KlangFalter](https://github.com/HiFi-LoFi/KlangFalter) and others that take true stereo files | True stereo set, 117 MB | 221 files with four channels (LL LR RL RR), in FLAC or WAV |
-| [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) | [Make it yourself](#make-your-own-files) with `./vapor --format x42 --all`, about 180 MB | One LV2 folder with a true stereo and a mono to stereo preset for all 221 programs |
-| Any other convolution reverb | Mono to stereo set, 62 MB | 221 files with two channels, in FLAC or WAV |
+**We recommend [Sublime7](https://chmaha.github.io/sublime7/)**, the free true stereo and surround convolution reverb ([source](https://github.com/chmaha/sublime7)). It is the only one that plays all eight takes of a program: its **Weave** technology crossfades to another take every second, picked at random, so the reverb is never exactly the same twice. Other reverbs play one take, which stays the same.
 
-Sublime7 is a free true stereo and surround convolution reverb with **Weave** technology: once a second it crossfades to another of the eight takes, picked at random, so the reverb is never exactly the same twice. Support for `.irpack` files is coming; versions released before Vapor cannot open them.
+| Your reverb | Takes | What to get | What is inside |
+|---|---|---|---|
+| ⭐ **[Sublime7](https://chmaha.github.io/sublime7/)**, recommended | **8, with Weave** | `Vapor7.irpack`, 1.4 GB | One file with all 221 programs |
+| [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) | 1 | [Make it yourself](#make-your-own-files) with `./vapor --format x42 --all`, about 180 MB | One LV2 folder with a true stereo and a mono to stereo preset for every program |
+| [Convology XT](https://wavearts.com/products/plugins/convology), [KlangFalter](https://github.com/HiFi-LoFi/KlangFalter) and others that take true stereo files | 1 | True stereo set, 117 MB | 221 files with four channels (LL LR RL RR), in FLAC or WAV |
+| Any other convolution reverb | 1 | Mono to stereo set, 62 MB | 221 files with two channels, in FLAC or WAV |
+
+Support for `.irpack` files is coming to Sublime7; versions released before Vapor cannot open them.
 
 Convology XT (free, Windows and macOS) opens WAV but not FLAC. KlangFalter (free) is available for Linux from [DISTRHO Ports](https://github.com/DISTRHO/DISTRHO-Ports). The x42 convolver (free, Linux, macOS and Windows) also opens the true stereo files directly.
 
