@@ -332,7 +332,7 @@ bool person()
 bool pickSets (std::vector<fs::path>& sets)
 {
     std::string a;
-    std::cout << "\n" << terminal.strong ("Which set?") << "\n\n  " << terminal.accent ("0") << "  All " << sets.size() << " sets\n";
+    std::cout << "\n" << terminal.strong ("Which set?") << "\n\n  " << terminal.accent ("0") << (sets.size() == 2 ? "  Both sets\n" : "  All " + std::to_string (sets.size()) + " sets\n");
     for (size_t i = 0; i < sets.size(); ++i) std::cout << "  " << terminal.accent (std::to_string (i + 1)) << "  " << sets[i].stem().string() << "\n";
     while (true)
     {
@@ -387,7 +387,7 @@ bool menu (Sets& sets, Options& o)
         }
         total += set->g.size();
     }
-    std::cout << "\n" << terminal.strong ("Which programs?") << "\n\n  " << terminal.accent (" 0") << "  All " << total << " programs" << (several ? " in " + std::to_string (sets.size()) + " sets" : "") << "\n";
+    std::cout << "\n" << terminal.strong ("Which programs?") << "\n\n  " << terminal.accent (" 0") << "  All " << total << " programs" << (several ? (sets.size() == 2 ? std::string (" in both sets") : " in " + std::to_string (sets.size()) + " sets") : "") << "\n";
     for (size_t i = 0; i < banks.size(); ++i)
     {
         if (several && (i == 0 || banks[i].set != banks[i - 1].set)) std::cout << "\n  " << terminal.strong (banks[i].set->name) << "\n";
