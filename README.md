@@ -39,7 +39,7 @@ Sublime7 is a free true stereo and surround convolution reverb ([source](https:/
 | [Convology XT](https://wavearts.com/products/plugins/convology), [KlangFalter](https://github.com/HiFi-LoFi/KlangFalter) and others that take true stereo files | 1 | True stereo set, 116 MB | 221 files with four channels (LL LR RL RR), in FLAC or WAV |
 | Any other convolution reverb | 1 | Mono to stereo set, 62 MB | 221 files with two channels, in FLAC or WAV |
 
-**Optional extra for Sublime7:** it generates each program when you choose it. With the finished pack, `Vapor7.irpack` (1.4 GB), programs load faster at 44.1 and 48 kHz. Drop the pack on the Sublime7 window.
+**Optional extra for Sublime7:** it generates each program when you choose it. Drop the ready-made pack, `Vapor7.irpack` (1.4 GB), on its window and it reads finished programs instead, which is faster. This works in 44.1 and 48 kHz projects. At higher rates Sublime7 still makes each program itself, at full quality, so this pack makes no difference.
 
 Convology XT (free, Windows and macOS) opens WAV but not FLAC. KlangFalter (free) is available for Linux from [DISTRHO Ports](https://github.com/DISTRHO/DISTRHO-Ports). The x42 convolver (free, Linux, macOS and Windows) also opens the true stereo files directly.
 
