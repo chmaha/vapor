@@ -1,12 +1,32 @@
-![Vapor: reverb made from noise](docs/img/banner.png)
+![Vapor: reverb made from numbers](docs/img/banner.png)
 
 # Vapor
 
 **[Website](https://chmaha.github.io/vapor/)** · **[PDF manual](https://chmaha.github.io/vapor/Vapor-Manual.pdf)** · **[Downloads](https://github.com/chmaha/vapor/releases)**
 
-Vapor generates impulse responses for convolution reverbs. The first set, **Vapor7**, has 221 true stereo halls, plates, rooms, chambers and spaces modelled on the Bricasti M7. Every sample is generated from noise, with no recordings inside.
+Vapor generates true stereo impulse responses for convolution reverbs from small data files. There are two sets:
+
+| Set | Programs | Modelled on | Data file |
+|---|---|---|---|
+| **Vapor7** | 221 halls, plates, rooms, chambers and spaces | Bricasti M7 | 12.8 MB |
+| **Vapor480** | 94 halls, plates, rooms, ambiences and wild spaces | Lexicon 480L | 9.2 MB |
+
+No audio is stored in either. Vapor7 is made from fresh noise shaped by measurements. Vapor480 is rebuilt from measured echoes, with noise underneath.
 
 ## Which download?
+
+### Vapor480
+
+Works in any convolution reverb. Take true stereo if yours opens four-channel files, otherwise mono to stereo:
+
+| File | FLAC | WAV |
+|---|---|---|
+| True stereo | [67 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-True-stereo-FLAC.zip) | [99 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-True-stereo-WAV.zip) |
+| Mono to stereo | [36 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-Mono-to-stereo-FLAC.zip) | [52 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-Mono-to-stereo-WAV.zip) |
+
+Each file holds one take. Vapor480 is not built into Sublime7.
+
+### Vapor7
 
 **Easiest: install [Sublime7](https://chmaha.github.io/sublime7/).** Vapor7 is built in, with all eight takes and Weave. Nothing else to download.
 
@@ -15,7 +35,7 @@ Sublime7 is a free true stereo and surround convolution reverb ([source](https:/
 | Your reverb | Takes | What to get | What is inside |
 |---|---|---|---|
 | ⭐ **[Sublime7](https://chmaha.github.io/sublime7/)**, recommended | **8, with Weave** | [Just Sublime7](https://chmaha.github.io/sublime7/), 1.9.0 or newer | All 221 programs, built in |
-| [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) | 1 | [Make it yourself](#make-your-own-files) with `./vapor --format x42 --all`, about 180 MB | One LV2 folder with a true stereo and a mono to stereo preset for every program |
+| [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) | 1 | [Make it yourself](#make-your-own-files) with `./vapor --set Vapor7 --format x42 --all`, about 180 MB | One LV2 folder with a true stereo and a mono to stereo preset for every program |
 | [Convology XT](https://wavearts.com/products/plugins/convology), [KlangFalter](https://github.com/HiFi-LoFi/KlangFalter) and others that take true stereo files | 1 | True stereo set, 116 MB | 221 files with four channels (LL LR RL RR), in FLAC or WAV |
 | Any other convolution reverb | 1 | Mono to stereo set, 62 MB | 221 files with two channels, in FLAC or WAV |
 
@@ -52,25 +72,29 @@ You can also say it all in one line:
 # Two whole banks as 96 kHz WAV files
 ./vapor --format quad --bank Plates1 --bank Plates2 --files wav --rate 96000
 
-# All 221 programs, in a folder you choose
-./vapor --format quad --all --out "My reverbs"
+# All 94 programs of Vapor480, in a folder you choose
+./vapor --set Vapor480 --format quad --all --out "My reverbs"
 
-# The complete pack for Sublime7
-./vapor --format pack --all
+# The complete Vapor7 pack for Sublime7
+./vapor --set Vapor7 --format pack --all
 
-# Presets for the x42 convolver, as one LV2 folder
-./vapor --format x42 --all
+# Presets for the x42 convolver, one LV2 folder for each set
+./vapor --set all --format x42 --all
 
 # List the programs; check a pack
 ./vapor --list
 ./vapor --check Vapor7.irpack
 ```
 
-`--format x42` makes presets for the free [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) on Linux, macOS and Windows: a true stereo and a mono to stereo one for every program. Move the finished `vapor7-ir.lv2` folder to your LV2 folder, and they appear in the plugin's preset list.
+Without `--set`, `--bank` and `--program` look in both sets.
+
+`--format x42` makes presets for the free [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) on Linux, macOS and Windows: a true stereo and a mono to stereo one for every program. Move the finished `vapor7-ir.lv2` and `vapor480-ir.lv2` folders to your LV2 folder, and they appear in the plugin's preset list.
 
 Stopped with Ctrl+C? Run the same command again and it carries on. The [manual](https://chmaha.github.io/vapor/Vapor-Manual.pdf) covers every option, loading the files into a reverb, and what to do about the security warnings on macOS and Windows.
 
 ## How it works
+
+### Vapor7: shaped noise
 
 A late reverb is close to noise that fades in a particular way. Vapor stores the way it fades and makes the noise fresh.
 
@@ -79,6 +103,15 @@ A late reverb is close to noise that fades in a particular way. Vapor stores the
 3. **Check and correct**: add the bands together, measure the result and put each band back on its curve, three times over.
 
 The models were fitted to measurements of existing M7 impulse responses. The data file, 12.8 MB for all 221 programs, holds loudness, decay rates, arrival times and how the channels relate. It holds no recorded samples.
+
+### Vapor480: measured echoes
+
+The 480L sounds different because it is a network of delays, and you hear its separate echoes. So Vapor480 starts with those:
+
+1. **Place the echoes**, a few hundred for each path, each with its measured time, level, polarity and tone.
+2. **Fill in the rest with noise**, shaped in bands as in Vapor7 and coloured by the delay loops of the original.
+
+The numbers were measured from existing 480L impulse responses, and the result follows them closely. A few programs, mostly very short rooms, have so many echoes that they come close to copies of those responses. The data file holds numbers, not audio.
 
 ### How close is it?
 
@@ -89,7 +122,12 @@ On the room-acoustic measures of ISO 3382 (decay time, clarity, loudness and wid
 | Vapor7 against the M7 responses | <!--VAPOR-->91<!----> % | <!--LOWEST-->78<!----> % |
 | Takes of the M7 responses against each other | <!--REF-->93<!----> % | <!--REFLOWEST-->73<!----> % |
 
-Some programs, mostly small rooms, differ noticeably from one M7 response to the next, so the lowest scores have a natural limit. For every program we compared four new takes, not used for fitting or choosing, with all eight M7 responses, and those eight with each other. Measures are not ears, so please judge by listening.
+| Vapor480 | Average | Lowest program |
+|---|---|---|
+| All 94 programs, each take against the 480L response it was modelled on | <!--LEX-->89<!----> % | <!--LEXLOWEST-->69<!----> % |
+| The 480L responses of one program against each other (46 programs with several) | <!--LEXREF-->83<!----> % | <!--LEXREFLOWEST-->54<!----> % |
+
+Some programs, mostly small rooms, differ noticeably from one M7 response to the next, so the lowest scores have a natural limit. For every Vapor7 program we compared four new takes, not used for fitting or choosing, with all eight M7 responses, and those eight with each other. Vapor480 had the easier test: its takes are compared with the very responses they were modelled on, so do not rank the two sets by these figures. Measures are not ears, so please judge by listening.
 
 ## Build from source
 
@@ -102,7 +140,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release --target vapor_cli
 ```
 
-Then put `Vapor7.irdata` from the [releases page](https://github.com/chmaha/vapor/releases) beside the program.
+Then put `Vapor7.irdata`, `Vapor480.irdata` or both from the [releases page](https://github.com/chmaha/vapor/releases) beside the program.
 
 | Folder | What is in it |
 |---|---|
@@ -130,4 +168,4 @@ if (g.loadFile (data, size))
 
 Vapor is free software under the [GNU General Public License, version 3](LICENSE). You may use the impulse responses in any music, free or paid, without credit. FLAC files are written with [libFLAC](https://github.com/xiph/flac), which has its own licence.
 
-Vapor is not affiliated with or endorsed by Bricasti Design. Bricasti and M7 are named only to say what Vapor7 is modelled on.
+Vapor is not affiliated with or endorsed by Bricasti Design, Lexicon or Harman. These names and their products are mentioned only to say what the sets are modelled on.

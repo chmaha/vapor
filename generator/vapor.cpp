@@ -20,6 +20,9 @@ constexpr double kPi = 3.14159265358979323846;
 constexpr double kFadeCycles = 0.5, kOctaveCycles = 5.0, kOctaveEnd = 0.6;
 using Vec = std::vector<double>;
 struct Smoothing { double divisor, longest; };
+constexpr double kDamping[] = { 0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.88 };
+constexpr int kEchoBefore = 16, kEchoLength = 96, kEchoSteps = 64, kLoopSize = 1 << 18;
+constexpr Smoothing kSlow { 1.0, 1.0 };
 constexpr Smoothing kSmoothing[] = { { 2.0, 0.2 }, { 4.0, 0.1 }, { 8.0, 0.1 } };
 
 // ---- data file
@@ -75,6 +78,32 @@ Part readPart (Reader& r)
     for (int k = 0; k < octaves && r.ok; ++k) a.octaves.push_back (readBand (r, 0, false, 0, cross));
     if (a.fs == 0 || a.frames == 0 || a.thirds.empty()) r.ok = false;
     return a;
+}
+
+void readDetails (Reader& r, Part& a)
+{
+    a.bandLimited = true;
+    a.details.resize (r.get<uint8_t>());
+    for (auto& d : a.details)
+        for (size_t p = 0; p < kPaths && r.ok; ++p)
+        {
+            const float scale = r.get<float>() / 32767.0f;
+            const size_t echoes = r.get<uint16_t>();
+            uint32_t at = 0;
+            for (size_t i = 0; i < echoes && r.ok; ++i)
+            {
+                at += r.get<uint16_t>();
+                const int damping = r.get<uint8_t>();
+                if (damping >= (int) std::size (kDamping)) { r.ok = false; break; }
+                d.echoes[p].push_back ({ 0.25f * (float) at, scale * r.get<int16_t>(), damping });
+            }
+            const size_t loops = r.get<uint16_t>();
+            for (size_t i = 0; i < loops && r.ok; ++i)
+            {
+                const int lag = r.get<uint16_t>();
+                d.loops[p].push_back ({ lag, r.get<int16_t>() / 32767.0f });
+            }
+        }
 }
 
 // ---- noise
@@ -209,6 +238,7 @@ struct Grid
         for (int i = 0; i < bins; ++i)
         {
             const double f = i * df;
+            if (part.bandLimited && f >= 0.5 * part.fs) break;
             if (f <= centre (0)) { g[0][(size_t) i] = 1; continue; }
             if (f >= centre (count - 1)) { g[(size_t) count - 1][(size_t) i] = 1; continue; }
             const double pos = 3.0 * std::log2 (f / 1000.0) + 15.0;
@@ -256,9 +286,9 @@ struct PathRender
     const Grid& grid;
     int path, frames, onset;
     RealFft::Work work;
-    Vec re, im, time, s0, sc, ss, e, scratch, full;
+    Vec re, im, time, s0, sc, ss, e, wide, scratch;
 
-    struct State { Local local; Vec amplitude, head, link, rest, weight; int n = 0, on = 0; double energy = 0; };
+    struct State { Local local, slow; Vec amplitude, head, link, rest, weight, early; int n = 0, on = 0; double energy = 0; };
 
     PathRender (const Part& a, const Grid& g, int p) : part (a), grid (g), path (p)
     {
@@ -292,11 +322,17 @@ struct PathRender
 
     void localMean (const State& s, const Vec& x, Vec& out) { out.resize (x.size()); s.local (x, out, s0, sc, ss); }
 
-    void unit (const State& s, Vec& b)
+    void unit (const State& s, Vec& b, bool natural)
     {
         scratch.resize (b.size());
         for (size_t i = 0; i < b.size(); ++i) scratch[i] = b[i] * b[i];
         localMean (s, scratch, e);
+        if (natural && ! s.early.empty())
+        {
+            wide.resize (b.size());
+            s.slow (scratch, wide, s0, sc, ss);
+            for (size_t i = 0; i < b.size(); ++i) e[i] = wide[i] + s.early[i] * (e[i] - wide[i]);
+        }
         for (size_t i = 0; i < b.size(); ++i) b[i] /= std::sqrt (std::max (e[i], 1e-30));
     }
 
@@ -307,6 +343,12 @@ struct PathRender
         s.n = (frames + p.step - 1) / p.step;
         s.on = (onset + p.step - 1) / p.step;
         s.local.prepare (s.n, rate, p.window, grid.smoothing, (double) part.onset[(size_t) path] / part.fs);
+        if (part.correctUntil > 0)
+        {
+            s.slow.prepare (s.n, rate, p.window, kSlow, (double) part.onset[(size_t) path] / part.fs);
+            s.early.resize ((size_t) s.n);
+            for (int i = 0; i < s.n; ++i) s.early[(size_t) i] = std::clamp (2.0 - i / rate / part.correctUntil, 0.0, 1.0);
+        }
         const auto& q = d.path[(size_t) path];
         s.energy = std::pow (10.0, q.energyDb / 10.0) * grid.rate / part.fs / p.step;
         s.amplitude.resize ((size_t) s.n);
@@ -353,7 +395,7 @@ struct PathRender
         return s;
     }
 
-    void fit (const State& s, Vec& b)
+    void fit (const State& s, Vec& b, bool natural = false)
     {
         std::fill (b.begin(), b.begin() + std::min (s.on, s.n), 0.0);
         if (! s.head.empty())
@@ -362,21 +404,29 @@ struct PathRender
             for (size_t i = 0; i < b.size(); ++i) scratch[i] = s.head[i] * b[i];
             localMean (s, scratch, e);
             for (size_t i = 0; i < b.size(); ++i) b[i] -= s.head[i] * e[i];
-            unit (s, b);
+            unit (s, b, natural);
             for (size_t i = 0; i < b.size(); ++i) b[i] = s.link[i] * s.head[i] + s.rest[i] * b[i];
         }
-        unit (s, b);
+        unit (s, b, natural);
         double sum = 0;
         for (size_t i = 0; i < b.size(); ++i) { b[i] *= s.amplitude[i]; sum += b[i] * b[i]; }
         const double g = std::sqrt (s.energy / std::max (sum, 1e-30));
         for (auto& x : b) x *= g;
     }
 
-    Vec run (const Spectrum& fixed, const Spectrum& varied, const Spectrum* head)
+    Vec run (const Spectrum& fixed, const Spectrum& varied, const Spectrum* head, const StopCheck& stopped)
     {
         std::vector<State> thirds, octaves;
-        for (size_t k = 0; k < grid.thirds.size(); ++k) thirds.push_back (prepare (grid.thirds[k], part.thirds[k], head, false));
-        for (size_t k = 0; k < grid.octaves.size(); ++k) octaves.push_back (prepare (grid.octaves[k], part.octaves[k], head, true));
+        for (size_t k = 0; k < grid.thirds.size(); ++k)
+        {
+            if (stopped()) return {};
+            thirds.push_back (prepare (grid.thirds[k], part.thirds[k], head, false));
+        }
+        for (size_t k = 0; k < grid.octaves.size(); ++k)
+        {
+            if (stopped()) return {};
+            octaves.push_back (prepare (grid.octaves[k], part.octaves[k], head, true));
+        }
         Spectrum Y (grid.bins);
         Vec b, other;
         for (int pass = 0; pass <= kPasses; ++pass)
@@ -384,6 +434,7 @@ struct PathRender
             Spectrum next (grid.bins);
             for (size_t k = 0; k < grid.thirds.size(); ++k)
             {
+                if (stopped()) return {};
                 const auto& p = grid.thirds[k];
                 const auto& s = thirds[k];
                 if (pass == 0)
@@ -403,12 +454,19 @@ struct PathRender
                     }
                 }
                 else band (Y, p, b, s.n);
-                fit (s, b);
+                if (pass > 0 && part.correctUntil > 0)
+                {
+                    other = b;
+                    fit (s, other);
+                    for (size_t i = 0; i < b.size() && s.early[i] > 0; ++i) b[i] += s.early[i] * (other[i] - b[i]);
+                }
+                else fit (s, b, pass == 0);
                 add (b, p, next);
             }
             std::vector<Vec> change (grid.octaves.size());
             for (size_t k = 0; k < grid.octaves.size(); ++k)
             {
+                if (stopped()) return {};
                 const auto& s = octaves[k];
                 band (next, grid.octaves[k], b, s.n);
                 other = b;
@@ -454,11 +512,83 @@ Spectrum noiseSpectrum (const Generator& g, uint64_t seed, const Grid& grid, int
     x.im.front() = x.im.back() = 0;
     return x;
 }
+
+void recirculate (Spectrum& x, const Grid& grid, const std::vector<Loop>& loops, double fs)
+{
+    if (loops.empty()) return;
+    Vec time ((size_t) kLoopSize), re ((size_t) kLoopSize / 2 + 1), im (re.size());
+    time[0] = 1;
+    for (const auto& l : loops) if (l.lag < kLoopSize) time[(size_t) l.lag] -= l.gain;
+    RealFft::Work work;
+    RealFft (kLoopSize).forward (time.data(), re.data(), im.data(), work);
+    for (size_t i = 0; i < re.size(); ++i) re[i] = std::clamp (-10 * std::log10 (re[i] * re[i] + im[i] * im[i] + 1e-12), -30.0, 30.0);
+    for (int i = 0; i < grid.bins; ++i)
+    {
+        const double at = (double) i * grid.rate / grid.size * kLoopSize / fs;
+        const size_t k = (size_t) at;
+        if (k + 1 >= re.size()) break;
+        const double g = std::exp ((re[k] + (re[k + 1] - re[k]) * (at - (double) k)) * 0.11512925464970228);
+        x.re[(size_t) i] *= g; x.im[(size_t) i] *= g;
+    }
+}
+
+const std::vector<Vec>& echoShapes()
+{
+    static const std::vector<Vec> shapes = [] {
+        constexpr int size = 1024, fine = size * kEchoSteps;
+        std::vector<Vec> all;
+        const RealFft fft (fine);
+        RealFft::Work work;
+        for (const double d : kDamping)
+        {
+            Vec re ((size_t) fine / 2 + 1), im (re.size()), y ((size_t) fine);
+            for (int i = 0; i <= size / 2; ++i)
+            {
+                const double w = 2 * kPi * i / size, hz = 48000.0 * i / size;
+                const double cr = 1 - d * std::cos (w), ci = d * std::sin (w), q = (1 - d) * (1 - d) / ((cr * cr + ci * ci) * (cr * cr + ci * ci));
+                double a = q * (cr * cr - ci * ci), b = -2 * q * cr * ci;
+                const double edge = 0.5 * (1 + std::cos (kPi * std::clamp ((hz - 18000) / 5000, 0.0, 1.0))), turn = -w * kEchoBefore, c = std::cos (turn), s = std::sin (turn);
+                re[(size_t) i] = edge * (a * c - b * s); im[(size_t) i] = edge * (a * s + b * c);
+            }
+            fft.inverse (re.data(), im.data(), y.data(), 1.0, work);
+            y.resize ((size_t) (kEchoLength * kEchoSteps + 1));
+            double sum = 0;
+            for (int i = 0; i < kEchoLength; ++i) sum += y[(size_t) (i * kEchoSteps)] * y[(size_t) (i * kEchoSteps)];
+            for (auto& v : y) v /= std::sqrt (sum);
+            all.push_back (std::move (y));
+        }
+        return all;
+    }();
+    return shapes;
+}
+
+void addEchoes (Vec& y, const std::vector<Echo>& echoes, double fs, int rate)
+{
+    const auto& shapes = echoShapes();
+    const double step = fs / rate;
+    for (const auto& e : echoes)
+    {
+        const auto& shape = shapes[(size_t) e.damping];
+        const double start = e.time - kEchoBefore;
+        const int first = std::max ((int) std::ceil (start / step), 0), last = std::min ((int) std::floor ((start + kEchoLength - 1) / step), (int) y.size() - 1);
+        for (int i = first; i <= last; ++i)
+        {
+            const double at = (i * step - start) * kEchoSteps;
+            const size_t k = std::min ((size_t) at, shape.size() - 2);
+            y[(size_t) i] += e.gain * (shape[k] + (shape[k + 1] - shape[k]) * (at - (double) k));
+        }
+    }
+}
 }
 
 // ---- generator
 
 int Generator::framesAt (const Part& part, int rate) { return (int) std::nearbyint (part.frames * ((double) rate / part.fs)); }
+
+int Generator::headFrames (const Program& p, int rate)
+{
+    return p.split ? std::min (framesAt (p.tail, rate), (int) std::ceil (p.splitEnd * rate)) : framesAt (p.head, rate);
+}
 
 int Generator::fftSize (const Part& part, int rate)
 {
@@ -478,7 +608,7 @@ bool Generator::loadFile (const void* data, size_t size)
     const size_t length = r.get<uint32_t>();
     const float gain = r.get<float>();
     std::vector<uint8_t> raw;
-    if (version != 1 || length > (1u << 30) || ! Inflate::zlib (r.p, (size_t) (r.end - r.p), raw, length) || ! loadRaw (raw.data(), raw.size())) return false;
+    if (version < 1 || version > 2 || length > (1u << 30) || ! Inflate::zlib (r.p, (size_t) (r.end - r.p), raw, length) || ! loadRaw (raw.data(), raw.size())) return false;
     setGain = gain;
     return true;
 }
@@ -487,7 +617,13 @@ bool Generator::loadRaw (const void* data, size_t size)
 {
     Reader r { (const uint8_t*) data, (const uint8_t*) data + size };
     std::vector<Program> list;
-    const int count = r.get<uint16_t>();
+    int count = r.get<uint16_t>();
+    const bool extended = count == 0xffff;
+    if (extended)
+    {
+        if (r.get<uint16_t>() != 2) return false;
+        count = r.get<uint16_t>();
+    }
     for (int i = 0; i < count && r.ok; ++i)
     {
         Program p;
@@ -500,11 +636,29 @@ bool Generator::loadRaw (const void* data, size_t size)
         if (p.smooth >= (int) std::size (kSmoothing)) return false;
         for (auto& c : p.clicks) c = r.get<uint16_t>();
         for (auto* v : { &p.earlyDb, &p.lateDb, &p.masterDb }) *v = r.get<float>();
-        p.head = readPart (r);
+        float correctUntil = 0;
+        if (extended)
+        {
+            p.seed = r.get<uint32_t>();
+            p.split = r.get<uint8_t>() != 0;
+            p.splitStart = r.get<float>(); p.splitEnd = r.get<float>();
+            correctUntil = r.get<float>();
+        }
+        if (! p.split)
+        {
+            p.head = readPart (r);
+            if (extended && r.ok) readDetails (r, p.head);
+        }
         if (r.ok) p.tail = readPart (r);
+        if (extended && r.ok)
+        {
+            p.head.correctUntil = p.tail.correctUntil = correctUntil;
+            readDetails (r, p.tail);
+        }
         list.push_back (std::move (p));
     }
     if (! r.ok || r.p != r.end) return false;
+    for (const auto& p : list) if (p.split && ! (p.splitEnd > p.splitStart && p.splitStart >= 0)) return false;
     programs = std::move (list);
     return true;
 }
@@ -533,39 +687,50 @@ Impulse Generator::mixed (int index, const Pair& pair) const
     return out;
 }
 
-Pair Generator::render (int index, int take, int rate, int threads, int variant) const
+Pair Generator::render (int index, int take, int rate, int threads, int variant, const StopCheck& stop) const
 {
     const auto& program = programs[(size_t) index];
     const Part* parts[2] = { &program.head, &program.tail };
-    const Grid headGrid (program.head, rate, program.smooth), tailGrid (program.tail, rate, program.smooth);
-    const Grid* grids[2] = { &headGrid, &tailGrid };
+    std::unique_ptr<Grid> grids[2];
+    for (int i = program.split ? 1 : 0; i < 2; ++i) grids[i] = std::make_unique<Grid> (*parts[i], rate, program.smooth);
     const int v = variant < 0 ? program.variant : variant;
     uint64_t seeds[2];
-    for (int i = 0; i < 2; ++i) seeds[i] = (uint64_t) (crc32 (program.name + (i == 0 ? "/head" : "/tail")) | 1u) + 15838ull * (uint64_t) v;
+    for (int i = 0; i < 2; ++i) seeds[i] = (uint64_t) ((program.seed != 0 ? program.seed + (i == 0 ? 0u : 0x9e3779b9u) : crc32 (program.name + (i == 0 ? "/head" : "/tail"))) | 1u) + 15838ull * (uint64_t) v;
     Pair out;
     Impulse* impulses[2] = { &out.head, &out.tail };
     std::atomic<int> next { 0 };
+    std::atomic<bool> halted { false };
+    const StopCheck stopped = [&] {
+        if (! halted.load() && stop && stop()) halted = true;
+        return halted.load();
+    };
     auto worker = [&] {
         for (int p; (p = next++) < kPaths;)
         {
             Vec head;
-            for (int i = 0; i < 2; ++i)
+            for (int i = program.split ? 1 : 0; i < 2; ++i)
             {
+                if (stopped()) return;
                 const auto& g = *grids[i];
-                const auto fixed = noiseSpectrum (*this, seeds[i] * 31 + (uint64_t) p, g, program.clicks[(size_t) i], i, p, 0);
-                const auto varied = noiseSpectrum (*this, (uint64_t) take * 131 + 7919ull * (uint64_t) p + 17 + (seeds[i] & 0xffff) * 1000003ull, g, program.clicks[(size_t) i], i, p, 1);
+                const uint64_t fixedSeed = seeds[i] * 31 + (uint64_t) p, variedSeed = (uint64_t) take * 131 + 7919ull * (uint64_t) p + 17 + (seeds[i] & 0xffff) * 1000003ull;
+                auto fixed = noiseSpectrum (*this, fixedSeed, g, program.clicks[(size_t) i], i, p, 0);
+                auto varied = noiseSpectrum (*this, variedSeed, g, program.clicks[(size_t) i], i, p, 1);
+                const auto* detail = parts[i]->details.empty() ? nullptr : &parts[i]->details[(size_t) (take - 1) % parts[i]->details.size()];
+                if (detail != nullptr) for (auto* x : { &fixed, &varied }) recirculate (*x, g, detail->loops[(size_t) p], parts[i]->fs);
                 PathRender r (*parts[i], g, p);
                 std::unique_ptr<Spectrum> link;
-                if (i == 1 && ! parts[1]->crossT.empty())
+                if (i == 1 && ! program.split && ! parts[1]->crossT.empty())
                 {
                     link = std::make_unique<Spectrum> (g.bins);
                     Vec x ((size_t) g.size);
                     std::copy (head.begin(), head.begin() + (std::ptrdiff_t) std::min (head.size(), (size_t) r.frames), x.begin());
                     RealFft (g.size).forward (x.data(), link->re.data(), link->im.data(), r.work);
                 }
-                auto y = r.run (fixed, varied, link.get());
+                auto y = r.run (fixed, varied, link.get(), stopped);
+                if (halted.load()) return;
+                if (i == 0) head = y;
+                if (detail != nullptr) addEchoes (y, detail->echoes[(size_t) p], parts[i]->fs, rate);
                 impulses[i]->path[(size_t) p].assign (y.begin(), y.end());
-                if (i == 0) head = std::move (y);
             }
         }
     };
@@ -573,6 +738,24 @@ Pair Generator::render (int index, int take, int rate, int threads, int variant)
     for (int i = 1; i < std::min (threads, kPaths); ++i) pool.emplace_back (worker);
     worker();
     for (auto& t : pool) t.join();
+    if (halted.load()) return {};
+    if (program.split)
+    {
+        const int frames = headFrames (program, rate);
+        for (size_t p = 0; p < kPaths; ++p)
+        {
+            auto& head = out.head.path[p];
+            auto& tail = out.tail.path[p];
+            head.resize ((size_t) frames);
+            for (int i = 0; i < frames; ++i)
+            {
+                const double u = std::clamp (((double) i / rate - program.splitStart) / (program.splitEnd - program.splitStart), 0.0, 1.0);
+                const float whole = tail[(size_t) i];
+                tail[(size_t) i] = (float) (whole * 0.5 * (1 - std::cos (kPi * u)));
+                head[(size_t) i] = whole - tail[(size_t) i];
+            }
+        }
+    }
     for (auto* i : impulses) { i->rate = rate; i->frames = (int) i->path[0].size(); }
     return out;
 }

@@ -30,7 +30,7 @@ namespace
 enum class Kind { pack, quad, mono, x42 };
 struct Format { const char* id; const char* title; Kind kind; };
 constexpr Format kFormats[] = {
-    { "pack", "IR pack for Sublime7 (one .irpack file)", Kind::pack },
+    { "pack", "IR pack, all eight takes in one .irpack file", Kind::pack },
     { "quad", "True stereo files for other convolvers (4 channels: LL LR RL RR)", Kind::quad },
     { "mono", "Mono-to-stereo files for other convolvers (2 channels)", Kind::mono },
     { "x42", "Presets for the x42 convolver (one LV2 folder)", Kind::x42 },
@@ -178,18 +178,19 @@ private:
 
 // ---- options
 
-const char* kHelp = R"(Vapor generates reverb impulse responses from its own data file.
-Vapor7, the first set, is modelled on the Bricasti M7. Vapor is not affiliated with or endorsed by Bricasti Design.
+const char* kHelp = R"(Vapor generates reverb impulse responses from its own data files.
+Vapor7 is modelled on the Bricasti M7 and Vapor480 on the Lexicon 480L. Vapor is not affiliated
+with or endorsed by Bricasti Design, Lexicon or Harman.
 
   vapor                                  asks what to make
-  vapor --format pack --all              every program, no questions
+  vapor --set Vapor480 --format quad --all                   a whole set, no questions
   vapor --format mono --bank Halls1      one bank
   vapor --format quad --program "West Church"                one program
   vapor --format quad --bank Halls1 --program "Large Hall"   one program of one bank
   vapor --list                           list the programs
   vapor --check Vapor7.irpack            check a finished pack
 
-  --format F      pack   one .irpack file (FLAC inside), for Sublime7
+  --format F      pack   one .irpack file (FLAC inside), all 8 takes; Sublime7 plays Vapor7's
                   quad   true stereo, 4 channels (LL LR RL RR)
                   mono   mono to stereo, 2 channels
                   x42    an LV2 folder of presets for the x42 Zero Config Convolver
@@ -201,8 +202,9 @@ Vapor7, the first set, is modelled on the Bricasti M7. Vapor is not affiliated w
   --rate R        44100, 48000, 88200 or 96000 (default: 48000)
   --jobs N        reverbs to generate at once (default: a quarter of the processor's
                   threads; more is usually slower, as memory becomes the limit)
-  --set NAME      which set, such as Vapor7, or all; asks when there are several data files
-  --data FILE     data file (default: the .irdata file beside this program)
+  --set NAME      which set, such as Vapor7, or all; without it, --bank and --program look in
+                  every set, and --all asks
+  --data FILE     data file (default: the .irdata files beside this program)
   --restart       start again instead of carrying on
   --yes           do not ask before starting
 )";
@@ -282,7 +284,7 @@ std::vector<int> choose (const vapor::Generator& g, const Options& o, std::strin
     for (const auto& b : o.banks)
     {
         const size_t before = inBanks.size();
-        for (int i = 0; i < g.size(); ++i) if (lower (bankOf (g.program (i).name)) == bare (b)) inBanks.insert (i);
+        for (int i = 0; i < g.size(); ++i) if (bare (bankOf (g.program (i).name)) == bare (b)) inBanks.insert (i);
         if (inBanks.size() == before) { problem = "There is no bank called \"" + b + "\". Use --list to see them."; return {}; }
     }
     if (o.banks.empty()) for (int i = 0; i < g.size(); ++i) inBanks.insert (i);
@@ -384,7 +386,7 @@ bool menu (Sets& sets, Options& o)
         }
         total += set->g.size();
     }
-    std::cout << "\n" << terminal.strong ("Which programs?") << "\n\n  " << terminal.accent (" 0") << "  All " << total << " programs" << (several ? " of all " + std::to_string (sets.size()) + " sets" : "") << "\n";
+    std::cout << "\n" << terminal.strong ("Which programs?") << "\n\n  " << terminal.accent (" 0") << "  All " << total << " programs" << (several ? " in " + std::to_string (sets.size()) + " sets" : "") << "\n";
     for (size_t i = 0; i < banks.size(); ++i)
     {
         if (several && (i == 0 || banks[i].set != banks[i - 1].set)) std::cout << "\n  " << terminal.strong (banks[i].set->name) << "\n";
@@ -432,7 +434,11 @@ struct Store
 
 int defaultJobs() { return std::max (2, (int) std::thread::hardware_concurrency() / 4); }
 
-double seconds (const vapor::Program& p) { return (double) p.head.frames / p.head.fs + (double) p.tail.frames / p.tail.fs; }
+double seconds (const vapor::Program& p)
+{
+    const auto part = [] (const auto& x) { return x.fs > 0 ? (double) x.frames / x.fs : 0.0; };
+    return part (p.head) + part (p.tail);
+}
 
 std::vector<const float*> pointers (const vapor::Impulse& x) { return { x.path[0].data(), x.path[1].data(), x.path[2].data(), x.path[3].data() }; }
 
@@ -450,7 +456,7 @@ Bytes packEntry (const vapor::Program& p, const std::vector<vapor::Pair>& takes,
     float peak = 0;
     for (const auto& t : takes) peak = std::max ({ peak, peakOf (t.head), peakOf (t.tail) });
     const double trim = std::min (1.0, kPackPeak / std::max (peak, 1e-9f));
-    pack::Entry e { p.name, (float) (20 * std::log10 (96000.0 / rate / trim)), p.earlyDb, p.lateDb, p.masterDb, {} };
+    pack::Entry e { p.name, (float) (20 * std::log10 ((double) p.tail.fs / rate / trim)), p.earlyDb, p.lateDb, p.masterDb, {} };
     for (const auto& t : takes)
     {
         pack::Take k { t.head.frames, t.tail.frames, {}, {} };
@@ -703,8 +709,8 @@ int main (int argc, char** argv)
     if (paths.empty()) { std::cerr << terminal.bad (problem) << "\n"; return 1; }
     const bool asking = o.format.empty() && ! o.scan && ! o.list;
     if (asking && ! person() && ! terminal.live) { std::cerr << "Say what to make with --format. Try --help.\n"; return 2; }
-    if (! o.scan && ! o.list) std::cout << "\n" << terminal.strong ("Vapor") << terminal.faint ("  Reverbs generated from noise, no recordings inside.") << "\n";
-    if (paths.size() > 1 && o.set.empty() && ! o.list)
+    if (! o.scan && ! o.list) std::cout << "\n" << terminal.strong ("Vapor") << terminal.faint ("  Reverb impulse responses from small data files. No audio is stored in them.") << "\n";
+    if (paths.size() > 1 && o.set.empty() && ! o.list && o.banks.empty() && o.programs.empty())
     {
         if (o.yes || o.scan || ! person())
         {

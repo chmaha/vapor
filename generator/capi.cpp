@@ -9,13 +9,12 @@ int vapor_find (void* g, const char* name) { return ((vapor::Generator*) g)->fin
 int vapor_frames (void* g, int program, int part, int rate)
 {
     const auto& p = ((vapor::Generator*) g)->program (program);
-    const auto& a = part == 0 ? p.head : p.tail;
-    return vapor::Generator::framesAt (a, rate);
+    return part == 0 ? vapor::Generator::headFrames (p, rate) : vapor::Generator::framesAt (p.tail, rate);
 }
 int vapor_fft_size (void* g, int program, int part, int rate)
 {
     const auto& p = ((vapor::Generator*) g)->program (program);
-    return vapor::Generator::fftSize (part == 0 ? p.head : p.tail, rate);
+    return part == 0 && p.split ? 0 : vapor::Generator::fftSize (part == 0 ? p.head : p.tail, rate);
 }
 int vapor_mixed (void* g, int program, int take, int rate, int threads, float* to)
 {

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Photographs the real vapor program for the website, the README and the manual: docs/img/screen.png.
-Linux only. Needs pyte, bubblewrap and Firefox: python3 tools/screens.py build/vapor Vapor7.irdata"""
+Linux only. Needs pyte, bubblewrap and Firefox: python3 tools/screens.py build/vapor Vapor7.irdata Vapor480.irdata"""
 import html
 import os
 import pty
@@ -30,7 +30,8 @@ class Screen(pyte.Screen):
 def record(program, data, answers, until):
     with tempfile.TemporaryDirectory() as box:
         shutil.copy(program, f"{box}/vapor")
-        shutil.copy(data, f"{box}/{Path(data).name}")
+        for d in data:
+            shutil.copy(d, f"{box}/{Path(d).name}")
         pid, fd = pty.fork()
         if pid == 0:
             os.environ["TERM"] = "xterm-256color"
@@ -89,8 +90,8 @@ pre{{margin:0;padding:18px 22px 22px;font:14.5px/21px "DejaVu Sans Mono",monospa
 
 
 if __name__ == "__main__":
-    answers = [("Number [1]:", "2"), ("program's name [0]:", "church"), ("Folder to write to [Vapor]:", ""), ("Start? [Y/n]", "")]
-    kept = record(sys.argv[1], sys.argv[2], answers, {
+    answers = [("Number [0]:", "1"), ("Number [1]:", "2"), ("program's name [0]:", "hall"), ("Folder to write to [Vapor]:", ""), ("Start? [Y/n]", "")]
+    kept = record(sys.argv[1], sys.argv[2:], answers, {
         "screen": lambda t: any(f"  {p}%  " in t for p in range(55, 75)) and "about" in t.rsplit("Time", 1)[-1]})
     for name, rows in kept.items():
         save(rows, name)

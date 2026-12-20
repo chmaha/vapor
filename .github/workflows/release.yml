@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 env:
-  DATA_TAG: vapor7-1.0
+  DATA: "vapor7-1.0/Vapor7 vapor480-1.0/Vapor480"
 
 jobs:
   build:
@@ -47,17 +47,19 @@ jobs:
       - name: Data file
         id: data
         run: |
-          if gh release download "$DATA_TAG" --pattern Vapor7.irdata --dir package/Vapor --repo "$GITHUB_REPOSITORY"; then
-            echo "there=yes" >> "$GITHUB_OUTPUT"
-          elif [ "$GITHUB_REF_TYPE" = tag ]; then
-            echo "No data file: a release cannot be built" >&2; exit 1
-          fi
+          there=yes
+          for d in $DATA; do
+            gh release download "${d%/*}" --pattern "${d#*/}.irdata" --dir package/Vapor --repo "$GITHUB_REPOSITORY" || there=no
+          done
+          echo "there=$there" >> "$GITHUB_OUTPUT"
+          if [ $there = no ] && [ "$GITHUB_REF_TYPE" = tag ]; then echo "A data file is missing: a release cannot be built" >&2; exit 1; fi
 
       - name: Generate a few programs
         if: steps.data.outputs.there == 'yes'
         run: |
           package/Vapor/vapor --format quad --bank Nonlin --files wav --out test --yes
           package/Vapor/vapor --format quad --program "Studio K" --program "West Church" --program "Vocal Plate A" --files wav --out test --yes
+          package/Vapor/vapor --format quad --bank Plates --bank Post --files wav --out test --yes
           package/Vapor/vapor --format pack --bank Nonlin --out test --yes
           package/Vapor/vapor --format x42 --bank Nonlin --out test --yes
           test $(grep -c 'a pset:Preset' test/vapor7-ir.lv2/presets.ttl) = 8
@@ -83,7 +85,9 @@ jobs:
         if: steps.data.outputs.there == 'yes'
         with:
           name: test-${{ matrix.os }}
-          path: test/Vapor7/True stereo
+          path: |
+            test/Vapor7/True stereo
+            test/Vapor480/True stereo
           retention-days: 3
 
   compare:

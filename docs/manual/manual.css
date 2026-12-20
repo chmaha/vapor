@@ -18,7 +18,7 @@ ol, ul { margin: 0 0 3mm; padding-left: 5.5mm; }
 li { margin-bottom: 1.3mm; }
 a { color: var(--ac); text-decoration: none; }
 code, pre { font-family: "DejaVu Sans Mono", "Liberation Mono", monospace; font-size: 8.6pt; }
-pre { margin: 1mm 0 4mm; padding: 2.8mm 4mm; background: #101a1f; color: #e6f1f5; border-radius: 1.5mm; white-space: pre-wrap; break-inside: avoid; }
+pre { margin: 1mm 0 3mm; padding: 2.3mm 4mm; background: #101a1f; color: #e6f1f5; border-radius: 1.5mm; white-space: pre-wrap; break-inside: avoid; }
 .lede { font-size: 12.5pt; line-height: 1.5; margin-bottom: 5mm; }
 .note { background: var(--tint); padding: 3mm 4.5mm; border-radius: 1.5mm; margin: 3mm 0 4mm; break-inside: avoid; }
 table { width: 100%; border-collapse: collapse; margin: 2mm 0 5mm; font-size: 9.6pt; }
