@@ -11,7 +11,7 @@ h1, h2, h3 { font-weight: 600; line-height: 1.15; color: #0f1a1f; break-after: a
 h1 { font-size: 24pt; margin: 0 0 5mm; letter-spacing: -.01em; }
 section.page { break-before: page; }
 section.next { margin-top: 11mm; }
-h2 { font-size: 14pt; margin: 7mm 0 2mm; }
+h2 { font-size: 14pt; margin: 5.5mm 0 1.8mm; }
 h3 { font-size: 11pt; margin: 4.5mm 0 1mm; }
 p { margin: 0 0 2.6mm; }
 ol, ul { margin: 0 0 3mm; padding-left: 5.5mm; }
