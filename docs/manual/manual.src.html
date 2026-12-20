@@ -11,10 +11,11 @@
 <section class="page">
   <h1 id="start">Start here</h1>
   <p class="lede">Vapor makes impulse responses, the files a convolution reverb plays. There are two sets: Vapor7, modelled on the Bricasti M7, and Vapor480, modelled on the Lexicon 480L. Both come from small data files with no audio stored inside. You can download finished files or make your own.</p>
-  <div class="note"><b>Easiest for Vapor7: install <a href="https://chmaha.github.io/sublime7/">Sublime7</a>.</b> Vapor7 is built in, with all eight takes and Weave. Nothing else to download. Other reverbs play one take, which stays the same. Vapor480 is not in Sublime7: use its files in any other convolution reverb.</div>
+  <div class="note"><b>Easiest: install <a href="https://chmaha.github.io/sublime7/">Sublime7</a> for Vapor7 and <a href="https://chmaha.github.io/fabled480/">Fabled480</a> for Vapor480.</b> Each has its set built in, with all eight takes and Weave. Nothing else to download. Other reverbs play one take, which stays the same.</div>
   <table>
     <tr><th>Your reverb</th><th>Takes</th><th>What to get</th><th>What is inside</th></tr>
     <tr class="best"><td><b>Sublime7</b>, recommended</td><td><b>8, with Weave</b></td><td>Just Sublime7, 1.9.0 or newer</td><td>All 221 programs of Vapor7, built in</td></tr>
+    <tr class="best"><td><b>Fabled480</b>, recommended</td><td><b>8, with Weave</b></td><td>Just Fabled480, 1.0.0 or newer</td><td>All 94 programs of Vapor480, built in</td></tr>
     <tr><td>x42 Convolver</td><td>1</td><td>Make it with <code>vapor</code></td><td>One LV2 folder of presets, true stereo and mono to stereo: Vapor7 about 180 MB, Vapor480 104 MB</td></tr>
     <tr><td>Takes true stereo files</td><td>1</td><td>True stereo set: Vapor7 116 MB, Vapor480 67 MB</td><td>One file with four channels for each program, in FLAC or WAV</td></tr>
     <tr><td>Anything else</td><td>1</td><td>Mono to stereo set: Vapor7 62 MB, Vapor480 36 MB</td><td>One file with two channels for each program, in FLAC or WAV</td></tr>
@@ -31,6 +32,9 @@
   <h2>Sublime7</h2>
   <p><a href="https://chmaha.github.io/sublime7/">Sublime7</a> is a free true stereo and surround convolution reverb with Vapor7 built in: choose a program and play. Each has eight takes. Once a second, <b>Weave</b> crossfades to another, picked at random, so the reverb is never exactly the same twice. Level and tone stay the same.</p>
   <div class="note"><b>Optional, for faster loading:</b> drop the ready-made Vapor7.irpack (1.4 GB) on its window. It is used in 44.1 and 48 kHz projects. At higher rates Sublime7 makes each program itself, at full quality.</div>
+  <h2>Fabled480</h2>
+  <p><a href="https://chmaha.github.io/fabled480/">Fabled480</a> is made from Sublime7, with the same controls and Weave, and has Vapor480 built in: choose a program and play.</p>
+  <div class="note"><b>Optional, for faster loading:</b> drop the ready-made Vapor480.irpack (683 MB) on its window. It is used at every sample rate. Fabled480 can also write the same pack itself: choose Vapor480 IR Pack in its gear menu.</div>
   <h2>True stereo files</h2>
   <p>A true stereo reverb has four paths, because each input feeds both outputs. The files keep them in this order:</p>
   <table>
@@ -86,6 +90,7 @@
   <h3>Presets for the x42 convolver, from both sets</h3><pre>./vapor --set all --format x42 --all</pre>
   <p>Move the finished <code>vapor7-ir.lv2</code> and <code>vapor480-ir.lv2</code> folders to <code>~/.lv2</code> on Linux, <code>~/Library/Audio/Plug-Ins/LV2</code> on macOS or <code>%APPDATA%\LV2</code> on Windows.</p>
   <h3>The complete Vapor7 pack for Sublime7</h3><pre>./vapor --set Vapor7 --format pack --all</pre>
+  <h3>The complete Vapor480 pack for Fabled480</h3><pre>./vapor --set Vapor480 --format pack --all</pre>
   <h3>Check that a pack you downloaded or made is undamaged</h3><pre>./vapor --check Vapor7.irpack</pre>
 </section>
 
@@ -93,7 +98,7 @@
   <h1 id="options">Every option</h1>
   <table>
     <tr><th>Option</th><th>What it does</th></tr>
-    <tr><td><code>--format F</code></td><td><code>pack</code> with all eight takes (Sublime7 plays the Vapor7 one), <code>quad</code> for true stereo, <code>mono</code> for mono to stereo, <code>x42</code> for x42 presets</td></tr>
+    <tr><td><code>--format F</code></td><td><code>pack</code> with all eight takes (Sublime7 plays the Vapor7 one, Fabled480 the Vapor480 one), <code>quad</code> for true stereo, <code>mono</code> for mono to stereo, <code>x42</code> for x42 presets</td></tr>
     <tr><td><code>--all</code></td><td>Makes every program of the set</td></tr>
     <tr><td><code>--bank B</code></td><td>Makes every program of a bank. Repeat it for more banks.</td></tr>
     <tr><td><code>--program P</code></td><td>Makes every program with P in its name; capitals and spaces do not matter. With <code>--bank</code>, looks only there.</td></tr>

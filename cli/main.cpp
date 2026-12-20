@@ -190,7 +190,8 @@ with or endorsed by Bricasti Design, Lexicon or Harman.
   vapor --list                           list the programs
   vapor --check Vapor7.irpack            check a finished pack
 
-  --format F      pack   one .irpack file (FLAC inside), all 8 takes; Sublime7 plays Vapor7's
+  --format F      pack   one .irpack file (FLAC inside), all 8 takes; Sublime7 plays Vapor7's,
+                         Fabled480 plays Vapor480's
                   quad   true stereo, 4 channels (LL LR RL RR)
                   mono   mono to stereo, 2 channels
                   x42    an LV2 folder of presets for the x42 Zero Config Convolver

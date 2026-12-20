@@ -17,14 +17,18 @@ No audio is stored in either. Vapor7 is made from fresh noise shaped by measurem
 
 ### Vapor480
 
-Works in any convolution reverb. Take true stereo if yours opens four-channel files, otherwise mono to stereo:
+**Easiest: install [Fabled480](https://chmaha.github.io/fabled480/).** Vapor480 is built in, with all eight takes and Weave. Nothing else to download.
+
+Fabled480 is a free true stereo and surround convolution reverb ([source](https://github.com/chmaha/fabled480)), made from Sublime7 with the same controls. It is the only one that plays all eight takes of a Vapor480 program, crossfading to another every second, picked at random. **Optional extra for Fabled480:** it generates each program when you choose it. Drop the ready-made pack, [`Vapor480.irpack`](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480.irpack) (683 MB), on its window and it reads finished programs instead, which is faster, at every sample rate. Fabled480 can also write the same pack itself from its gear menu.
+
+For any other convolution reverb, take true stereo if yours opens four-channel files, otherwise mono to stereo:
 
 | File | FLAC | WAV |
 |---|---|---|
 | True stereo | [67 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-True-stereo-FLAC.zip) | [99 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-True-stereo-WAV.zip) |
 | Mono to stereo | [36 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-Mono-to-stereo-FLAC.zip) | [52 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-Mono-to-stereo-WAV.zip) |
 
-Each file holds one take. Vapor480 is not built into Sublime7.
+Each file holds one take.
 
 ### Vapor7
 
@@ -77,6 +81,9 @@ You can also say it all in one line:
 
 # The complete Vapor7 pack for Sublime7
 ./vapor --set Vapor7 --format pack --all
+
+# The complete Vapor480 pack for Fabled480
+./vapor --set Vapor480 --format pack --all
 
 # Presets for the x42 convolver, one LV2 folder for each set
 ./vapor --set all --format x42 --all
