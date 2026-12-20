@@ -15,21 +15,6 @@ No audio is stored in either. Vapor7 is made from fresh noise shaped by measurem
 
 ## Which download?
 
-### Vapor480
-
-**Easiest: install [Fabled480](https://chmaha.github.io/fabled480/).** Vapor480 is built in, with all eight takes and Weave. Nothing else to download.
-
-Fabled480 is a free true stereo and surround convolution reverb ([source](https://github.com/chmaha/fabled480)), made from Sublime7 with the same controls. It is the only one that plays all eight takes of a Vapor480 program: **Weave** crossfades to another take every second, picked at random, so the reverb is never exactly the same twice. Other reverbs play one take, which stays the same.
-
-| Your reverb | Takes | What to get | What is inside |
-|---|---|---|---|
-| ⭐ **[Fabled480](https://chmaha.github.io/fabled480/)**, recommended | **8, with Weave** | [Just Fabled480](https://chmaha.github.io/fabled480/), 1.0.0 or newer | All 94 programs, built in |
-| [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) | 1 | [Make it yourself](#make-your-own-files) with `./vapor --set Vapor480 --format x42 --all`, 104 MB | One LV2 folder with a true stereo and a mono to stereo preset for every program |
-| [Convology XT](https://wavearts.com/products/plugins/convology), [KlangFalter](https://github.com/HiFi-LoFi/KlangFalter) and others that take true stereo files | 1 | True stereo set: [FLAC, 67 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-True-stereo-FLAC.zip) or [WAV, 99 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-True-stereo-WAV.zip) | 94 files with four channels (LL LR RL RR) |
-| Any other convolution reverb | 1 | Mono to stereo set: [FLAC, 36 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-Mono-to-stereo-FLAC.zip) or [WAV, 52 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-Mono-to-stereo-WAV.zip) | 94 files with two channels |
-
-**Optional extra for Fabled480:** it generates each program when you choose it. Drop the ready-made pack, [`Vapor480.irpack`](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480.irpack) (683 MB), on its window and it reads finished programs instead, which is faster. This works at every sample rate. Fabled480 can also write the same pack itself: choose Vapor480 IR Pack in its gear menu.
-
 ### Vapor7
 
 **Easiest: install [Sublime7](https://chmaha.github.io/sublime7/).** Vapor7 is built in, with all eight takes and Weave. Nothing else to download.
@@ -44,6 +29,21 @@ Sublime7 is a free true stereo and surround convolution reverb ([source](https:/
 | Any other convolution reverb | 1 | Mono to stereo set: [FLAC, 62 MB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7-Mono-to-stereo-FLAC.zip) or [WAV, 118 MB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7-Mono-to-stereo-WAV.zip) | 221 files with two channels |
 
 **Optional extra for Sublime7:** it generates each program when you choose it. Drop the ready-made pack, [`Vapor7.irpack`](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7.irpack) (1.4 GB), on its window and it reads finished programs instead, which is faster. This works in 44.1 and 48 kHz projects. At higher rates Sublime7 still makes each program itself, at full quality, so this pack makes no difference.
+
+### Vapor480
+
+**Easiest: install [Fabled480](https://chmaha.github.io/fabled480/).** Vapor480 is built in, with all eight takes and Weave. Nothing else to download.
+
+Fabled480 is a free true stereo and surround convolution reverb ([source](https://github.com/chmaha/fabled480)), made from Sublime7 with the same controls. It is the only one that plays all eight takes of a Vapor480 program: **Weave** crossfades to another take every second, picked at random, so the reverb is never exactly the same twice. Other reverbs play one take, which stays the same.
+
+| Your reverb | Takes | What to get | What is inside |
+|---|---|---|---|
+| ⭐ **[Fabled480](https://chmaha.github.io/fabled480/)**, recommended | **8, with Weave** | [Just Fabled480](https://chmaha.github.io/fabled480/), 1.0.0 or newer | All 94 programs, built in |
+| [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) | 1 | [Make it yourself](#make-your-own-files) with `./vapor --set Vapor480 --format x42 --all`, 104 MB | One LV2 folder with a true stereo and a mono to stereo preset for every program |
+| [Convology XT](https://wavearts.com/products/plugins/convology), [KlangFalter](https://github.com/HiFi-LoFi/KlangFalter) and others that take true stereo files | 1 | True stereo set: [FLAC, 67 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-True-stereo-FLAC.zip) or [WAV, 99 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-True-stereo-WAV.zip) | 94 files with four channels (LL LR RL RR) |
+| Any other convolution reverb | 1 | Mono to stereo set: [FLAC, 36 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-Mono-to-stereo-FLAC.zip) or [WAV, 52 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-Mono-to-stereo-WAV.zip) | 94 files with two channels |
+
+**Optional extra for Fabled480:** it generates each program when you choose it. Drop the ready-made pack, [`Vapor480.irpack`](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480.irpack) (683 MB), on its window and it reads finished programs instead, which is faster. This works at every sample rate. Fabled480 can also write the same pack itself: choose Vapor480 IR Pack in its gear menu.
 
 ### Notes for both sets
 
