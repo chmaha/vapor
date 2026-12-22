@@ -4,14 +4,15 @@
 
 **[Website](https://chmaha.github.io/vapor/)** · **[PDF manual](https://chmaha.github.io/vapor/Vapor-Manual.pdf)** · **[Downloads](https://github.com/chmaha/vapor/releases)**
 
-Vapor generates true stereo impulse responses for convolution reverbs from small data files. There are two sets:
+Vapor generates true stereo impulse responses for convolution reverbs from small data files. There are three sets:
 
 | Set | Programs | Modelled on | Data file |
 |---|---|---|---|
 | **Vapor7** | 221 halls, plates, rooms, chambers and spaces | Bricasti M7 | 12.8 MB |
 | **Vapor480** | 94 halls, plates, rooms, ambiences and wild spaces | Lexicon 480L | 9.2 MB |
+| **Vapor960** | 115 halls, chambers, plates, ambiences, real places and effect spaces | Lexicon 960L | 10.5 MB |
 
-No audio is stored in either. Vapor7 is made from fresh noise shaped by measurements. Vapor480 is rebuilt from measured echoes, with noise underneath.
+No audio is stored in any of them. Vapor7 is made from fresh noise shaped by measurements. Vapor480 and Vapor960 are rebuilt from measured echoes, with noise underneath.
 
 ## Which download?
 
@@ -45,7 +46,17 @@ Fabled480 is a free true stereo and surround convolution reverb ([source](https:
 
 **Optional extra for Fabled480:** it generates each program when you choose it. Drop the ready-made pack, [`Vapor480.irpack`](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480.irpack) (683 MB), on its window and it reads finished programs instead, which is faster. This works at every sample rate. Fabled480 can also write the same pack itself: choose Vapor480 IR Pack in its gear menu.
 
-### Notes for both sets
+### Vapor960
+
+Vapor960 has no plugin of its own yet. It plays in any convolution reverb, one take at a time.
+
+| Your reverb | Takes | What to get | What is inside |
+|---|---|---|---|
+| [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) | 1 | [Make it yourself](#make-your-own-files) with `./vapor --set Vapor960 --format x42 --all`, 77 MB | One LV2 folder with a true stereo and a mono to stereo preset for every program |
+| [Convology XT](https://wavearts.com/products/plugins/convology), [KlangFalter](https://github.com/HiFi-LoFi/KlangFalter) and others that take true stereo files | 1 | True stereo set: [FLAC, 49 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-True-stereo-FLAC.zip) or [WAV, 91 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-True-stereo-WAV.zip) | 115 files with four channels (LL LR RL RR) |
+| Any other convolution reverb | 1 | Mono to stereo set: [FLAC, 26 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-Mono-to-stereo-FLAC.zip) or [WAV, 47 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-Mono-to-stereo-WAV.zip) | 115 files with two channels |
+
+### Notes for all sets
 
 Convology XT (free, Windows and macOS) opens WAV but not FLAC. KlangFalter (free) is available for Linux from [DISTRHO Ports](https://github.com/DISTRHO/DISTRHO-Ports). The x42 convolver (free, Linux, macOS and Windows) also opens the true stereo files directly.
 
@@ -73,13 +84,16 @@ You can also say it all in one line:
 ./vapor --format mono --program plate
 
 # One program of one bank, where several banks use the same name
-./vapor --format quad --bank Halls1 --program "Large Hall"
+./vapor --set Vapor7 --format quad --bank Halls1 --program "Large Hall"
 
 # Two whole banks as 96 kHz WAV files
-./vapor --format quad --bank Plates1 --bank Plates2 --files wav --rate 96000
+./vapor --set Vapor7 --format quad --bank Plates1 --bank Plates2 --files wav --rate 96000
 
 # All 94 programs of Vapor480, in a folder you choose
 ./vapor --set Vapor480 --format quad --all --out "My reverbs"
+
+# All 115 programs of Vapor960, mono to stereo
+./vapor --set Vapor960 --format mono --all
 
 # The complete Vapor7 pack for Sublime7
 ./vapor --set Vapor7 --format pack --all
@@ -95,9 +109,9 @@ You can also say it all in one line:
 ./vapor --check Vapor7.irpack
 ```
 
-Without `--set`, `--bank` and `--program` look in both sets.
+Without `--set`, `--bank` and `--program` look in every set.
 
-`--format x42` makes presets for the free [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) on Linux, macOS and Windows: a true stereo and a mono to stereo one for every program. Move the finished `vapor7-ir.lv2` and `vapor480-ir.lv2` folders to your LV2 folder, and they appear in the plugin's preset list.
+`--format x42` makes presets for the free [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) on Linux, macOS and Windows: a true stereo and a mono to stereo one for every program. Move the finished `vapor7-ir.lv2`, `vapor480-ir.lv2` and `vapor960-ir.lv2` folders to your LV2 folder, and they appear in the plugin's preset list.
 
 Stopped with Ctrl+C? Run the same command again and it carries on. The [manual](https://chmaha.github.io/vapor/Vapor-Manual.pdf) covers every option, loading the files into a reverb, and what to do about the security warnings on macOS and Windows.
 
@@ -122,6 +136,10 @@ The 480L sounds different because it is a network of delays, and you hear its se
 
 The numbers were measured from existing 480L impulse responses, and the result follows them closely. A few programs, mostly very short rooms, have so many echoes that they come close to copies of those responses. The data file holds numbers, not audio.
 
+### Vapor960: measured echoes, borrowed movement
+
+Vapor960 is made the same way as Vapor480, from measurements of existing 960L impulse responses: one for each program, which stands still. To give the eight takes of every program some movement, as in the other sets, they were made to differ. How much each echo moves, and how alike the takes stay from moment to moment, was measured in moving impulse responses of other reverbs of the same kind (halls, chambers, plates, ambiences and very small rooms) and borrowed from them. The true stereo paths were rebuilt from the stereo responses, with each echo given to the left or the right input.
+
 ### How close is it?
 
 On the room-acoustic measures of ISO 3382 (decay time, clarity, loudness and width, in eight octaves), this is the share of results that differ by less than a listener is expected to notice:
@@ -136,7 +154,11 @@ On the room-acoustic measures of ISO 3382 (decay time, clarity, loudness and wid
 | All 94 programs, each take against the 480L response it was modelled on | <!--LEX-->89<!----> % | <!--LEXLOWEST-->69<!----> % |
 | The 480L responses of one program against each other (46 programs with several) | <!--LEXREF-->83<!----> % | <!--LEXREFLOWEST-->54<!----> % |
 
-Some programs, mostly small rooms, differ noticeably from one M7 response to the next, so the lowest scores have a natural limit. For every Vapor7 program we compared four new takes, not used for fitting or choosing, with all eight M7 responses, and those eight with each other. Vapor480 had the easier test: its takes are compared with the very responses they were modelled on, so do not rank the two sets by these figures. Measures are not ears, so please judge by listening.
+| Vapor960 | Average | Lowest program |
+|---|---|---|
+| All 115 programs, each take against the 960L response it was modelled on | <!--L960-->93<!----> % | <!--L960LOWEST-->71<!----> % |
+
+Some programs, mostly small rooms, differ noticeably from one M7 response to the next, so the lowest scores have a natural limit. For every Vapor7 program we compared four new takes, not used for fitting or choosing, with all eight M7 responses, and those eight with each other. Vapor480 and Vapor960 had the easier test: their takes are compared with the very responses they were modelled on, so do not rank the sets by these figures. Vapor960 has one response for each program, and seven of its eight takes move away from it on purpose. Measures are not ears, so please judge by listening.
 
 ## Build from source
 
@@ -149,7 +171,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release --target vapor_cli
 ```
 
-Then put `Vapor7.irdata`, `Vapor480.irdata` or both from the [releases page](https://github.com/chmaha/vapor/releases) beside the program.
+Then put `Vapor7.irdata`, `Vapor480.irdata`, `Vapor960.irdata` or any of them from the [releases page](https://github.com/chmaha/vapor/releases) beside the program.
 
 | Folder | What is in it |
 |---|---|

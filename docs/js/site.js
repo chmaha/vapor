@@ -68,12 +68,12 @@
   function programs() {
     var list = D.getElementById("programs"), q = D.getElementById("q"), bank = D.getElementById("bank"), more = D.getElementById("more"), count = D.getElementById("count");
     var all = [], open = false, top = 0;
-    [["Vapor7", window.VAPOR7], ["Vapor480", window.VAPOR480]].forEach(function (set) {
+    [["Vapor7", window.VAPOR7], ["Vapor480", window.VAPOR480], ["Vapor960", window.VAPOR960]].forEach(function (set) {
       var group = D.createElement("optgroup");
       group.label = set[0];
       group.append(new Option("All of " + set[0], set[0] + "/"));
       Object.keys(set[1]).forEach(function (b) {
-        group.append(new Option(b.replace(/(\d)$/, " $1"), set[0] + "/" + b));
+        group.append(new Option(b.replace(/([^ \d])(\d)$/, "$1 $2"), set[0] + "/" + b));
         set[1][b].forEach(function (p) { all.push({ key: set[0] + "/" + b, set: set[0], bank: b, name: p[0].replace(/^\d+ /, ""), time: p[1] }); top = Math.max(top, p[1]); });
       });
       bank.add(group);
@@ -84,7 +84,7 @@
       hit.forEach(function (p) {
         var li = D.createElement("li"), s = D.createElement("span"), i = D.createElement("i");
         li.append(p.name, s, i);
-        s.textContent = p.set + " · " + p.bank.replace(/(\d)$/, " $1") + " · " + p.time.toFixed(p.time < 0.095 ? 2 : 1) + " s";
+        s.textContent = p.set + " · " + p.bank.replace(/([^ \d])(\d)$/, "$1 $2") + " · " + p.time.toFixed(p.time < 0.095 ? 2 : 1) + " s";
         i.style.width = Math.max(2, 100 * Math.sqrt(p.time / top)) + "%";
         list.appendChild(li);
       });

@@ -179,14 +179,15 @@ private:
 // ---- options
 
 const char* kHelp = R"(Vapor generates reverb impulse responses from its own data files.
-Vapor7 is modelled on the Bricasti M7 and Vapor480 on the Lexicon 480L. Vapor is not affiliated
-with or endorsed by Bricasti Design, Lexicon or Harman.
+Vapor7 is modelled on the Bricasti M7, Vapor480 on the Lexicon 480L and Vapor960 on the
+Lexicon 960L. Vapor is not affiliated with or endorsed by Bricasti Design, Lexicon or Harman.
 
   vapor                                  asks what to make
   vapor --set Vapor480 --format quad --all                   a whole set, no questions
-  vapor --format mono --bank Halls1      one bank
+  vapor --set Vapor7 --format mono --bank Halls1             one bank
   vapor --format quad --program "West Church"                one program
-  vapor --format quad --bank Halls1 --program "Large Hall"   one program of one bank
+  vapor --set Vapor7 --format quad --bank Halls1 --program "Large Hall"
+                                                             one program of one bank
   vapor --list                           list the programs
   vapor --check Vapor7.irpack            check a finished pack
 

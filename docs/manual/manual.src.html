@@ -1,29 +1,29 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Vapor manual</title><meta name="description" content="How to use Vapor: Vapor7, modelled on the Bricasti M7, and Vapor480, modelled on the Lexicon 480L"><link rel="stylesheet" href="manual.css"></head>
+<head><meta charset="utf-8"><title>Vapor manual</title><meta name="description" content="How to use Vapor: Vapor7, modelled on the Bricasti M7, Vapor480, modelled on the Lexicon 480L, and Vapor960, modelled on the Lexicon 960L"><link rel="stylesheet" href="manual.css"></head>
 <body>
 <section class="cover">
   @RIDGES@
-  <div class="in"><h1>Vapor</h1><p>Generated impulse responses for convolution reverbs. With Vapor7, 221 true stereo programs modelled on the Bricasti&nbsp;M7, and Vapor480, 94 modelled on the Lexicon&nbsp;480L.</p></div>
+  <div class="in"><h1>Vapor</h1><p>Generated impulse responses for convolution reverbs. With Vapor7, 221 true stereo programs modelled on the Bricasti&nbsp;M7, Vapor480, 94 modelled on the Lexicon&nbsp;480L, and Vapor960, 115 modelled on the Lexicon&nbsp;960L.</p></div>
   <div class="foot">Manual, version @VERSION@</div>
 </section>
 
 <section class="page">
   <h1 id="start">Start here</h1>
-  <p class="lede">Vapor makes impulse responses, the files a convolution reverb plays. There are two sets: Vapor7, modelled on the Bricasti M7, and Vapor480, modelled on the Lexicon 480L. Both come from small data files with no audio stored inside. You can download finished files or make your own.</p>
-  <div class="note"><b>Easiest: install <a href="https://chmaha.github.io/sublime7/">Sublime7</a> for Vapor7 and <a href="https://chmaha.github.io/fabled480/">Fabled480</a> for Vapor480.</b> Each has its set built in, with all eight takes and Weave. Nothing else to download. Other reverbs play one take, which stays the same.</div>
+  <p class="lede">Vapor makes impulse responses, the files a convolution reverb plays. There are three sets: Vapor7, modelled on the Bricasti M7, Vapor480, modelled on the Lexicon 480L, and Vapor960, modelled on the Lexicon 960L. All come from small data files with no audio stored inside. You can download finished files or make your own.</p>
+  <div class="note"><b>Easiest: install <a href="https://chmaha.github.io/sublime7/">Sublime7</a> for Vapor7 and <a href="https://chmaha.github.io/fabled480/">Fabled480</a> for Vapor480.</b> Each has its set built in, with all eight takes and Weave. Nothing else to download. Other reverbs play one take, which stays the same. Vapor960 has no plugin of its own yet.</div>
   <table>
     <tr><th>Your reverb</th><th>Takes</th><th>What to get</th><th>What is inside</th></tr>
     <tr class="best"><td><b>Sublime7</b>, recommended</td><td><b>8, with Weave</b></td><td>Just Sublime7, 1.9.0 or newer</td><td>All 221 programs of Vapor7, built in</td></tr>
     <tr class="best"><td><b>Fabled480</b>, recommended</td><td><b>8, with Weave</b></td><td>Just Fabled480, 1.0.0 or newer</td><td>All 94 programs of Vapor480, built in</td></tr>
-    <tr><td>x42 Convolver</td><td>1</td><td>Make it with <code>vapor</code></td><td>One LV2 folder of presets, true stereo and mono to stereo: Vapor7 about 180 MB, Vapor480 104 MB</td></tr>
-    <tr><td>Takes true stereo files</td><td>1</td><td>True stereo set: Vapor7 116 MB, Vapor480 67 MB</td><td>One file with four channels for each program, in FLAC or WAV</td></tr>
-    <tr><td>Anything else</td><td>1</td><td>Mono to stereo set: Vapor7 62 MB, Vapor480 36 MB</td><td>One file with two channels for each program, in FLAC or WAV</td></tr>
+    <tr><td>x42 Convolver</td><td>1</td><td>Make it with <code>vapor</code></td><td>One LV2 folder of presets, true stereo and mono to stereo: Vapor7 about 180 MB, Vapor480 104 MB, Vapor960 77 MB</td></tr>
+    <tr><td>Takes true stereo files</td><td>1</td><td>True stereo set: Vapor7 116 MB, Vapor480 67 MB, Vapor960 49 MB</td><td>One file with four channels for each program, in FLAC or WAV</td></tr>
+    <tr><td>Anything else</td><td>1</td><td>Mono to stereo set: Vapor7 62 MB, Vapor480 36 MB, Vapor960 26 MB</td><td>One file with two channels for each program, in FLAC or WAV</td></tr>
   </table>
   <p>The downloads are on the <a href="https://github.com/chmaha/vapor/releases">releases page</a>. The sizes are for FLAC; the WAV downloads are about twice as large. Choose WAV if your reverb does not open FLAC. The ready-made files are at 48 kHz. Most reverbs convert them to your project's rate by themselves.</p>
   <div class="toc"><h2>Contents</h2><ol>
     <li><a href="#load">Load the files</a></li><li><a href="#install">Install the vapor program</a></li><li><a href="#first">Your first reverb</a></li><li><a href="#examples">Examples</a></li>
-    <li><a href="#options">Every option</a></li><li><a href="#trouble">When something goes wrong</a></li><li><a href="#how">How Vapor works</a></li><li><a href="#list">All 315 programs</a></li><li><a href="#credits">Licence and credits</a></li>
+    <li><a href="#options">Every option</a></li><li><a href="#trouble">When something goes wrong</a></li><li><a href="#how">How Vapor works</a></li><li><a href="#list">All 430 programs</a></li><li><a href="#credits">Licence and credits</a></li>
   </ol></div>
 </section>
 
@@ -61,7 +61,7 @@
 
 <section class="page">
   <h1 id="install">Install the vapor program</h1>
-  <p>You only need this to make files yourself, for example at another sample rate. There is nothing to install: unpack the zip, and keep <code>vapor</code>, <code>Vapor7.irdata</code> and <code>Vapor480.irdata</code> in the same folder.</p>
+  <p>You only need this to make files yourself, for example at another sample rate. There is nothing to install: unpack the zip, and keep <code>vapor</code> and the <code>.irdata</code> files (<code>Vapor7</code>, <code>Vapor480</code>, <code>Vapor960</code>) in the same folder.</p>
   <h3>Windows</h3>
   <p>Open the unpacked folder, right-click an empty part of it and choose Open in Terminal. Type <code>.\vapor</code> and press Enter. If Windows says it protected your PC, choose More info, then Run anyway.</p>
   <h3>macOS</h3>
@@ -84,11 +84,12 @@
   <h1 id="examples">Examples</h1>
   <h3>See what there is</h3><pre>./vapor --list</pre>
   <h3>Everything with "plate" in its name, mono to stereo</h3><pre>./vapor --format mono --program plate</pre>
-  <h3>One program from one bank, where several banks use the same name</h3><pre>./vapor --format quad --bank Halls1 --program "Large Hall"</pre>
-  <h3>Two whole banks as 96 kHz WAV files</h3><pre>./vapor --format quad --bank Plates1 --bank Plates2 --files wav --rate 96000</pre>
+  <h3>One program from one bank, where several banks use the same name</h3><pre>./vapor --set Vapor7 --format quad --bank Halls1 --program "Large Hall"</pre>
+  <h3>Two whole banks as 96 kHz WAV files</h3><pre>./vapor --set Vapor7 --format quad --bank Plates1 --bank Plates2 --files wav --rate 96000</pre>
   <h3>All of Vapor480 in true stereo, in a folder you choose</h3><pre>./vapor --set Vapor480 --format quad --all --out "My reverbs"</pre>
-  <h3>Presets for the x42 convolver, from both sets</h3><pre>./vapor --set all --format x42 --all</pre>
-  <p>Move the finished <code>vapor7-ir.lv2</code> and <code>vapor480-ir.lv2</code> folders to <code>~/.lv2</code> on Linux, <code>~/Library/Audio/Plug-Ins/LV2</code> on macOS or <code>%APPDATA%\LV2</code> on Windows.</p>
+  <h3>All of Vapor960, mono to stereo</h3><pre>./vapor --set Vapor960 --format mono --all</pre>
+  <h3>Presets for the x42 convolver, from every set</h3><pre>./vapor --set all --format x42 --all</pre>
+  <p>Move the finished <code>vapor7-ir.lv2</code>, <code>vapor480-ir.lv2</code> and <code>vapor960-ir.lv2</code> folders to <code>~/.lv2</code> on Linux, <code>~/Library/Audio/Plug-Ins/LV2</code> on macOS or <code>%APPDATA%\LV2</code> on Windows.</p>
   <h3>The complete Vapor7 pack for Sublime7</h3><pre>./vapor --set Vapor7 --format pack --all</pre>
   <h3>The complete Vapor480 pack for Fabled480</h3><pre>./vapor --set Vapor480 --format pack --all</pre>
   <h3>Check that a pack you downloaded or made is undamaged</h3><pre>./vapor --check Vapor7.irpack</pre>
@@ -131,6 +132,8 @@
   <table><tr><th>What</th><th>Time</th><th>Size</th></tr>
     <tr><td>Vapor480, true stereo</td><td>About 1 minute</td><td>67 MB</td></tr>
     <tr><td>Vapor480, mono to stereo</td><td>About 1 minute</td><td>36 MB</td></tr>
+    <tr><td>Vapor960, true stereo</td><td>About 2 minutes</td><td>49 MB</td></tr>
+    <tr><td>Vapor960, mono to stereo</td><td>About 2 minutes</td><td>26 MB</td></tr>
     <tr><td>Vapor7, true stereo</td><td>About 2 minutes</td><td>116 MB</td></tr>
     <tr><td>Vapor7, mono to stereo</td><td>About 2 minutes</td><td>62 MB</td></tr>
     <tr><td>The complete Vapor7 pack</td><td>About 17 minutes</td><td>1.4 GB</td></tr></table>
@@ -148,24 +151,30 @@
   <p>The same program, take and sample rate always give the same file. The eight takes differ in their noise, not in their decay, tone or width.</p>
   <h2>Vapor480: measured echoes</h2>
   <p>The 480L is a network of delays, and you hear its separate echoes. Vapor480 places a few hundred of them for each path, each with its measured time, level, polarity and tone. Noise fills in what is left, shaped in bands as in Vapor7 and coloured by the delay loops of the original. Programs called Drifting are the ones that move in the original: their eight takes have different echoes.</p>
+  <h2>Vapor960: measured echoes, borrowed movement</h2>
+  <p>Vapor960 is made like Vapor480, from one existing 960L response for each program, which stands still. To give the eight takes of every program some movement, as in the other sets, they were made to differ. How much each echo moves, and how alike the takes stay over time, was measured in moving responses of other reverbs of the same kind (halls, chambers, plates, ambiences and very small rooms) and borrowed from them. The true stereo paths were rebuilt from the stereo responses, with each echo given to the left or the right input.</p>
   <h2>Where the data comes from</h2>
   <p>Vapor7 is modelled on the Bricasti M7. The models were fitted to measurements of existing M7 impulse responses: loudness per band, decay rates, arrival times and how the channels relate. The data file holds those numbers, 12.8 MB for all 221 programs, and no recorded samples.</p>
   <p>Vapor480 is modelled on the Lexicon 480L, from measurements of existing 480L impulse responses: the same kind of numbers, and the echoes and delay loops as well. It follows those responses closely, and a few programs, mostly very short rooms, come close to copies of them. Its data file, 9.2 MB for 94 programs, holds no audio.</p>
+  <p>Vapor960 is modelled on the Lexicon 960L in the same way. Its data file, 10.5 MB for 115 programs, holds no audio.</p>
   <h2 style="break-before: page">How close it is</h2>
   <p>We compared the generated programs with impulse responses of the originals on the room-acoustic measures of ISO 3382 (decay time, clarity, loudness and width, in eight octaves). The score is the share of results that differ by less than a listener is expected to notice.</p>
   <table><tr><th></th><th>Average</th><th>Lowest program</th></tr>
     <tr><td>Vapor7 against the M7 responses</td><td>@VAPOR@ %</td><td>@LOWEST@ %</td></tr><tr><td>Takes of the M7 responses against each other</td><td>@REF@ %</td><td>@REFLOWEST@ %</td></tr>
-    <tr><td>Vapor480 against the 480L responses it was modelled on</td><td>@LEX@ %</td><td>@LEXLOWEST@ %</td></tr><tr><td>The 480L responses of one program against each other</td><td>@LEXREF@ %</td><td>@LEXREFLOWEST@ %</td></tr></table>
-  <p>Some programs, mostly small rooms, differ noticeably from one M7 response to the next, so the lowest scores have a natural limit. For every Vapor7 program we compared four new takes, not used for fitting or choosing, with all eight M7 responses, and those eight with each other. Vapor480 had an easier test: each take is compared with the very response it was modelled on, so do not rank the two sets by these figures. The last row covers the 46 programs that have several responses. Measures are not ears, so please judge by listening.</p>
+    <tr><td>Vapor480 against the 480L responses it was modelled on</td><td>@LEX@ %</td><td>@LEXLOWEST@ %</td></tr><tr><td>The 480L responses of one program against each other</td><td>@LEXREF@ %</td><td>@LEXREFLOWEST@ %</td></tr>
+    <tr><td>Vapor960 against the 960L responses it was modelled on</td><td>@L960@ %</td><td>@L960LOWEST@ %</td></tr></table>
+  <p>Some programs, mostly small rooms, differ noticeably from one M7 response to the next, so the lowest scores have a natural limit. For every Vapor7 program we compared four new takes, not used for fitting or choosing, with all eight M7 responses, and those eight with each other. Vapor480 and Vapor960 had an easier test: each take is compared with the very response it was modelled on, so do not rank the sets by these figures. Vapor960 has one response for each program, and seven of its eight takes move away from it on purpose. The last row covers the 46 programs that have several responses. Measures are not ears, so please judge by listening.</p>
 </section>
 
 <section class="page">
-  <h1 id="list">All 315 programs</h1>
+  <h1 id="list">All 430 programs</h1>
   <p>The figure is the reverb time of the generated program at middle frequencies, in seconds.</p>
   <h2>Vapor7</h2>
   <div class="banks">@BANKS@</div>
   <h2>Vapor480</h2>
   <div class="banks">@LEXBANKS@</div>
+  <h2>Vapor960</h2>
+  <div class="banks">@BANKS960@</div>
 </section>
 <section class="next">
   <h1 id="credits">Licence and credits</h1>
