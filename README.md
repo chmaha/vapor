@@ -48,10 +48,11 @@ Fabled480 is a free true stereo and surround convolution reverb ([source](https:
 
 ### Vapor960
 
-Vapor960 has no plugin of its own yet. It plays in any convolution reverb, one take at a time.
+**Recommended: Numinous960**, coming soon: a free convolution reverb with Vapor960 built in, all eight takes of every program and Weave. Until then, Vapor960 plays in any convolution reverb, one take at a time.
 
 | Your reverb | Takes | What to get | What is inside |
 |---|---|---|---|
+| ⭐ **Numinous960**, recommended (coming soon) | **8, with Weave** | Just Numinous960, 1.0.0 or newer | All 115 programs, built in |
 | [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) | 1 | [Make it yourself](#make-your-own-files) with `./vapor --set Vapor960 --format x42 --all`, 77 MB | One LV2 folder with a true stereo and a mono to stereo preset for every program |
 | [Convology XT](https://wavearts.com/products/plugins/convology), [KlangFalter](https://github.com/HiFi-LoFi/KlangFalter) and others that take true stereo files | 1 | True stereo set: [FLAC, 49 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-True-stereo-FLAC.zip) or [WAV, 91 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-True-stereo-WAV.zip) | 115 files with four channels (LL LR RL RR) |
 | Any other convolution reverb | 1 | Mono to stereo set: [FLAC, 26 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-Mono-to-stereo-FLAC.zip) or [WAV, 47 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-Mono-to-stereo-WAV.zip) | 115 files with two channels |
