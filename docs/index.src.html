@@ -104,9 +104,9 @@
 
 <section id="formats">
   <div class="wrap">
-    <div class="head"><h2>Four ways to use it</h2><p>Sublime7 has Vapor7 built in, and Fabled480 has Vapor480. The other three work with every set.</p></div>
+    <div class="head"><h2>Four ways to use it</h2><p>Sublime7 has Vapor7 built in, Fabled480 has Vapor480 and Numinous960 has Vapor960. The other three work with every set.</p></div>
     <div class="kinds">
-      <div class="kind best"><h3>Sublime7 and Fabled480<span>Recommended</span></h3><p><b>Each set is built into its own plugin, with all eight takes.</b> <a href="https://chmaha.github.io/sublime7/">Sublime7</a> plays Vapor7 and <a href="https://chmaha.github.io/fabled480/">Fabled480</a> plays Vapor480. Both are free true stereo and surround convolution reverbs with <b>Weave</b> technology: they crossfade to another take every second, picked at random, so the reverb is never exactly the same twice. The other three play one take, which stays the same. An <a href="#download">optional pack</a> makes programs load faster. Both are open source too: <a href="https://github.com/chmaha/sublime7">Sublime7</a>, <a href="https://github.com/chmaha/fabled480">Fabled480</a>.</p><p class="size">8 takes<small>Built in, nothing to add</small></p></div>
+      <div class="kind best"><h3>Sublime7, Fabled480 and Numinous960<span>Recommended</span></h3><p><b>Each set is built into its own plugin, with all eight takes.</b> <a href="https://chmaha.github.io/sublime7/">Sublime7</a> plays Vapor7 and <a href="https://chmaha.github.io/fabled480/">Fabled480</a> plays Vapor480 and <a href="https://github.com/chmaha/numinous960">Numinous960</a> (first release coming soon) plays Vapor960. All three are free true stereo and surround convolution reverbs with <b>Weave</b> technology: they crossfade to another take every second, picked at random, so the reverb is never exactly the same twice. The other three play one take, which stays the same. An <a href="#download">optional pack</a> makes programs load faster. All are open source too: <a href="https://github.com/chmaha/sublime7">Sublime7</a>, <a href="https://github.com/chmaha/fabled480">Fabled480</a>, <a href="https://github.com/chmaha/numinous960">Numinous960</a>.</p><p class="size">8 takes<small>Built in, nothing to add</small></p></div>
       <div class="kind"><h3>x42 presets</h3><p>One LV2 folder for the free <a href="https://x42-plugins.com/x42/x42-zconvolver">x42 Zero Config Convolver</a> on Linux, macOS and Windows, with a true stereo and a mono to stereo preset for each program. You <a href="#make">make this one yourself</a> with <code>vapor --set all --format x42 --all</code>.</p><p class="size">1 take<small>180 MB for Vapor7, 104 MB for Vapor480, 77 MB for Vapor960</small></p></div>
       <div class="kind"><h3>True stereo</h3><p>One four-channel file for each program (left to left, left to right, right to left, right to right), for any convolution reverb that takes true stereo files, such as the free <a href="https://wavearts.com/products/plugins/convology">Convology XT</a> on Windows and macOS or <a href="https://github.com/HiFi-LoFi/KlangFalter">KlangFalter</a> on Linux.</p><p class="size">1 take<small>116 MB for Vapor7, 67 MB for Vapor480, 49 MB for Vapor960</small></p></div>
       <div class="kind"><h3>Mono to stereo</h3><p>One two-channel file for each program. Works in practically every convolution reverb, and suits mono tracks and sends.</p><p class="size">1 take<small>62 MB for Vapor7, 36 MB for Vapor480, 26 MB for Vapor960</small></p></div>
@@ -158,6 +158,7 @@
         <p>LV2 presets for the x42 convolver</p><pre><code data-args=" --set all --format x42 --all"></code></pre>
         <p>The complete Vapor7 pack for Sublime7</p><pre><code data-args=" --set Vapor7 --format pack --all"></code></pre>
         <p>The complete Vapor480 pack for Fabled480</p><pre><code data-args=" --set Vapor480 --format pack --all"></code></pre>
+        <p>The complete Vapor960 pack for Numinous960</p><pre><code data-args=" --set Vapor960 --format pack --all"></code></pre>
       </div>
     </div>
     <figure class="shot"><img src="img/screen.png" width="860" loading="lazy" alt="The vapor program in a terminal: it asks for the format, the programs and the folder, then shows a progress bar with the time left"><figcaption>On its own, <code>vapor</code> asks what you want and shows how long is left.</figcaption></figure>
@@ -188,17 +189,20 @@
       <a href="https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-Mono-to-stereo-FLAC.zip"><b>Mono to stereo</b>36 MB, two channels, FLAC</a>
     </div>
     <p style="margin:-26px 0 44px">In WAV: <a href="https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-True-stereo-WAV.zip">true stereo</a> or <a href="https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-Mono-to-stereo-WAV.zip">mono to stereo</a>.</p>
-    <h3 style="margin-bottom:10px">Vapor960, for convolution reverbs</h3>
-    <p style="margin-bottom:18px">Vapor960, modelled on the Lexicon 960L, will be built into Numinous960 (coming soon, 1.0.0 or newer), with all eight takes and Weave. Until then, any convolution reverb plays it, one take at a time.</p>
+    <h3 style="margin-bottom:10px">Vapor960, easiest: install Numinous960</h3>
+    <p style="margin-bottom:18px">Vapor960, modelled on the Lexicon 960L, is built in, with all eight takes and Weave. Nothing else to download. Its first release is coming soon. For faster loading, drop the <a href="https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960.irpack">Numinous960 pack</a> (519&nbsp;MB) on its window, or let Numinous960 write it from the gear menu.</p>
+    <div class="cta" style="margin-bottom:44px"><a class="btn main" href="https://github.com/chmaha/numinous960">Get Numinous960</a></div>
+    <h3 style="margin-bottom:16px">Vapor960 for other convolution reverbs</h3>
     <div class="gets">
       <a href="https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-True-stereo-FLAC.zip"><b>True stereo</b>49 MB, four channels, FLAC</a>
       <a href="https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-Mono-to-stereo-FLAC.zip"><b>Mono to stereo</b>26 MB, two channels, FLAC</a>
     </div>
     <p style="margin:-26px 0 44px">In WAV: <a href="https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-True-stereo-WAV.zip">true stereo</a> or <a href="https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-Mono-to-stereo-WAV.zip">mono to stereo</a>.</p>
-    <h3 style="margin-bottom:16px">Optional extras for Sublime7 and Fabled480</h3>
+    <h3 style="margin-bottom:16px">Optional extras for Sublime7, Fabled480 and Numinous960</h3>
     <div class="gets">
       <a href="https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7.irpack"><b>Sublime7 pack</b>1.4 GB. Faster loading in 44.1 and 48 kHz projects; not used at higher rates</a>
       <a href="https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480.irpack"><b>Fabled480 pack</b>683 MB. Faster loading at every sample rate</a>
+      <a href="https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960.irpack"><b>Numinous960 pack</b>519 MB. Faster loading</a>
     </div>
     <h3 style="margin-bottom:10px">The vapor program, with all three data files</h3>
     <p id="soon" style="margin-bottom:18px">For making your own files.</p>
@@ -216,7 +220,7 @@
     <div class="head"><h2>Questions</h2></div>
     <details><summary>Are these recordings of the original units?</summary><p>No audio is stored or played. Vapor7 holds measurements of existing M7 impulse responses (how loud each band is over time, how fast it fades, how the channels relate) and shapes fresh noise to match. Vapor480 also holds the time, level and tone of the echoes in existing 480L responses, and rebuilds them. It is much closer to the originals, and a few very short programs are nearly copies. Vapor960 is made the same way from 960L responses.</p></details>
     <details><summary>Can I use them in commercial music?</summary><p>Yes. There is nothing to pay and no credit to give.</p></details>
-    <details><summary>Which one should I download?</summary><p>With Sublime7 or Fabled480, none: Sublime7 1.9.0 and newer have Vapor7 built in, Fabled480 has Vapor480, and the packs only make programs load faster. Vapor960 will be built into Numinous960, coming soon. For another reverb that accepts four-channel true stereo files, the true stereo set. If you are not sure, mono to stereo works almost everywhere.</p></details>
+    <details><summary>Which one should I download?</summary><p>With Sublime7, Fabled480 or Numinous960, none: Sublime7 1.9.0 and newer have Vapor7 built in, Fabled480 has Vapor480, Numinous960 has Vapor960, and the packs only make programs load faster. For another reverb that accepts four-channel true stereo files, the true stereo set. If you are not sure, mono to stereo works almost everywhere.</p></details>
     <details><summary>Can Vapor copy other reverbs?</summary><p>Not yet. The program turns finished data files into impulse responses, and there are three so far: Vapor7, Vapor480 and Vapor960.</p></details>
   </div>
 </section>
@@ -224,7 +228,7 @@
 
 <footer>
   <div class="wrap">
-    <div class="links"><a href="https://github.com/chmaha/vapor">Source on GitHub</a><a href="Vapor-Manual.pdf">PDF manual</a><a href="https://chmaha.github.io/sublime7/">Sublime7</a><a href="https://chmaha.github.io/fabled480/">Fabled480</a><a href="https://github.com/chmaha/vapor/issues">Report a problem</a></div>
+    <div class="links"><a href="https://github.com/chmaha/vapor">Source on GitHub</a><a href="Vapor-Manual.pdf">PDF manual</a><a href="https://chmaha.github.io/sublime7/">Sublime7</a><a href="https://chmaha.github.io/fabled480/">Fabled480</a><a href="https://github.com/chmaha/numinous960">Numinous960</a><a href="https://github.com/chmaha/vapor/issues">Report a problem</a></div>
     <p>Vapor is free software under the GNU General Public License, version 3. It is not affiliated with or endorsed by Bricasti Design, Lexicon or Harman. These names and their products are mentioned only to say what the sets are modelled on.</p>
   </div>
 </footer>
