@@ -30,7 +30,7 @@ Both are free true stereo and surround convolution reverbs with the same control
 | [Convology XT](https://wavearts.com/products/plugins/convology), [KlangFalter](https://github.com/HiFi-LoFi/KlangFalter) and others that take true stereo files | 1 | True stereo set: [FLAC, 116 MB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7-True-stereo-FLAC.zip) or [WAV, 229 MB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7-True-stereo-WAV.zip) | 221 files with four channels (LL LR RL RR) |
 | Any other convolution reverb | 1 | Mono to stereo set: [FLAC, 62 MB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7-Mono-to-stereo-FLAC.zip) or [WAV, 118 MB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7-Mono-to-stereo-WAV.zip) | 221 files with two channels |
 
-**Optional extra for Sublime7 and VaporVisor:** they generate each program when you choose it. Drop the ready-made pack, [`Vapor7.irpack`](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7.irpack) (1.4 GB), on the window and they read finished programs instead, which is faster. VaporVisor uses it at every sample rate, Sublime7 in 44.1 and 48 kHz projects. At higher rates Sublime7 still makes each program itself, at full quality.
+**Optional extra for Sublime7 and VaporVisor:** they generate each program when you choose it. Drop the ready-made pack, [`Vapor7.irpack`](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7.irpack) (1.4 GB), on the window and they read finished programs instead, which is faster. This works at every sample rate (in Sublime7 from version 1.9.1).
 
 ### Vapor480
 
