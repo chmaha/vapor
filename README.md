@@ -30,7 +30,13 @@ Both are free true stereo and surround convolution reverbs with the same control
 | [Convology XT](https://wavearts.com/products/plugins/convology), [KlangFalter](https://github.com/HiFi-LoFi/KlangFalter) and others that take true stereo files | 1 | True stereo set: [FLAC, 116 MB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7-True-stereo-FLAC.zip) or [WAV, 229 MB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7-True-stereo-WAV.zip) | 221 files with four channels (LL LR RL RR) |
 | Any other convolution reverb | 1 | Mono to stereo set: [FLAC, 62 MB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7-Mono-to-stereo-FLAC.zip) or [WAV, 118 MB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7-Mono-to-stereo-WAV.zip) | 221 files with two channels |
 
-**Optional extra for Sublime7 and VaporVisor:** they generate each program when you choose it. Drop the ready-made pack, [`Vapor7.irpack`](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7.irpack) (1.4 GB), on the window and they read finished programs instead, which is faster. This works at every sample rate (in Sublime7 from version 1.9.1).
+**You do not need the `.irpack` files.** Sublime7 needs no download, and VaporVisor needs only the `.irdata` file. A pack holds the same programs ready made, so they load faster; the sound is the same. It is worth its size only if:
+
+- you try out many programs and want each one to start sooner
+- your computer is old or slow, or busy when you change programs
+- your projects use many instances, so they open sooner
+
+Drop it on the window of either plugin (Sublime7 plays the Vapor7 one, from version 1.9.1): [Vapor7, 1.4 GB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7.irpack), [Vapor480, 683 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480.irpack) or [Vapor960, 519 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960.irpack). VaporVisor can also build the pack of any set from its data file: choose IR Pack in its gear menu.
 
 ### Vapor480
 
@@ -45,7 +51,7 @@ VaporVisor is a free true stereo and surround convolution reverb ([source](https
 | [Convology XT](https://wavearts.com/products/plugins/convology), [KlangFalter](https://github.com/HiFi-LoFi/KlangFalter) and others that take true stereo files | 1 | True stereo set: [FLAC, 67 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-True-stereo-FLAC.zip) or [WAV, 99 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-True-stereo-WAV.zip) | 94 files with four channels (LL LR RL RR) |
 | Any other convolution reverb | 1 | Mono to stereo set: [FLAC, 36 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-Mono-to-stereo-FLAC.zip) or [WAV, 52 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-Mono-to-stereo-WAV.zip) | 94 files with two channels |
 
-**Optional extra for VaporVisor:** it generates each program when you choose it. Drop the ready-made pack, [`Vapor480.irpack`](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480.irpack) (683 MB), on its window and it reads finished programs instead, which is faster. This works at every sample rate. VaporVisor can also write the same pack itself: choose IR Pack in its gear menu.
+The `.irdata` file is all you need. The large [pack](#vapor7) is optional and only makes programs load faster.
 
 ### Vapor960
 
@@ -60,7 +66,7 @@ VaporVisor is a free true stereo and surround convolution reverb ([source](https
 | [Convology XT](https://wavearts.com/products/plugins/convology), [KlangFalter](https://github.com/HiFi-LoFi/KlangFalter) and others that take true stereo files | 1 | True stereo set: [FLAC, 49 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-True-stereo-FLAC.zip) or [WAV, 91 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-True-stereo-WAV.zip) | 115 files with four channels (LL LR RL RR) |
 | Any other convolution reverb | 1 | Mono to stereo set: [FLAC, 26 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-Mono-to-stereo-FLAC.zip) or [WAV, 47 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-Mono-to-stereo-WAV.zip) | 115 files with two channels |
 
-**Optional extra for VaporVisor:** it generates each program when you choose it. Drop the ready-made pack, [`Vapor960.irpack`](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960.irpack) (519 MB), on its window and it reads finished programs instead, which is faster. VaporVisor can also write the same pack itself: choose IR Pack in its gear menu.
+The `.irdata` file is all you need. The large [pack](#vapor7) is optional and only makes programs load faster.
 
 ### Notes for all sets
 
@@ -101,7 +107,7 @@ You can also say it all in one line:
 # All 115 programs of Vapor960, mono to stereo
 ./vapor --set Vapor960 --format mono --all
 
-# The complete Vapor7 pack for Sublime7
+# The complete Vapor7 pack for Sublime7 or VaporVisor
 ./vapor --set Vapor7 --format pack --all
 
 # The complete Vapor480 pack for VaporVisor
