@@ -18,55 +18,51 @@ No audio is stored in any of them. Vapor7 is made from fresh noise shaped by mea
 
 ### Vapor7
 
-**Easiest: install [Sublime7](https://chmaha.github.io/sublime7/) or [VaporVisor](https://chmaha.github.io/vaporvisor/), whichever you prefer.** Both play all eight takes, with Weave. Sublime7 has Vapor7 built in. For VaporVisor, drop [`Vapor7.irdata`](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7.irdata) (12.8 MB) on its window; it can hold the other sets too.
+**Easiest: install [Sublime7](https://chmaha.github.io/sublime7/) or [VaporVisor](https://chmaha.github.io/vaporvisor/), whichever you prefer.** Both play all eight takes, with Weave. Each downloads Vapor7 for you when you first open it (1.4 GB). VaporVisor can hold the other sets too.
 
 Both are free true stereo and surround convolution reverbs with the same controls (source: [Sublime7](https://github.com/chmaha/sublime7), [VaporVisor](https://github.com/chmaha/vaporvisor)). **Weave** crossfades to another take every second, picked at random, so the reverb is never exactly the same twice. Other reverbs play one take, which stays the same.
 
 | Your reverb | Takes | What to get | What is inside |
 |---|---|---|---|
-| ⭐ **[Sublime7](https://chmaha.github.io/sublime7/)**, recommended | **8, with Weave** | [Just Sublime7](https://chmaha.github.io/sublime7/), 1.9.0 or newer | All 221 programs, built in |
-| ⭐ **[VaporVisor](https://chmaha.github.io/vaporvisor/)**, recommended | **8, with Weave** | [VaporVisor](https://chmaha.github.io/vaporvisor/) and [`Vapor7.irdata`](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7.irdata), 12.8 MB | All 221 programs |
+| ⭐ **[Sublime7](https://chmaha.github.io/sublime7/)**, recommended | **8, with Weave** | [Just Sublime7](https://chmaha.github.io/sublime7/): it downloads the programs | All 221 programs |
+| ⭐ **[VaporVisor](https://chmaha.github.io/vaporvisor/)**, recommended | **8, with Weave** | [Just VaporVisor](https://chmaha.github.io/vaporvisor/): choose Vapor7 in its window, 1.4 GB | All 221 programs |
 | [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) | 1 | [Make it yourself](#make-your-own-files) with `./vapor --set Vapor7 --format x42 --all`, about 180 MB | One LV2 folder with a true stereo and a mono to stereo preset for every program |
 | [Convology XT](https://wavearts.com/products/plugins/convology), [KlangFalter](https://github.com/HiFi-LoFi/KlangFalter) and others that take true stereo files | 1 | True stereo set: [FLAC, 116 MB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7-True-stereo-FLAC.zip) or [WAV, 229 MB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7-True-stereo-WAV.zip) | 221 files with four channels (LL LR RL RR) |
 | Any other convolution reverb | 1 | Mono to stereo set: [FLAC, 62 MB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7-Mono-to-stereo-FLAC.zip) or [WAV, 118 MB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7-Mono-to-stereo-WAV.zip) | 221 files with two channels |
 
-**You do not need the `.irpack` files.** Sublime7 needs no download, and VaporVisor needs only the `.irdata` file. A pack holds the same programs ready made, so they load faster; the sound is the same. It is worth its size only if:
+The plugins play IR packs, `.irpack` files with all eight takes of every program ready made. Versions before Sublime7 2.1 and VaporVisor 1.1 used the small `.irdata` files. Those still play, with the same sound, but load more slowly. The `vapor` program uses them too.
 
-- you try out many programs and want each one to start sooner
-- your computer is old or slow, or busy when you change programs
-- your projects use many instances, so they open sooner
-
-Drop it on the window of either plugin (Sublime7 plays the Vapor7 one, from version 1.9.1): [Vapor7, 1.4 GB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7.irpack), [Vapor480, 683 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480.irpack) or [Vapor960, 519 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960.irpack). VaporVisor can also build the pack of any set from its data file: choose IR Pack in its gear menu.
+To download a pack in your browser and drop it on the window instead: [Vapor7, 1.4 GB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7.irpack), [Vapor480, 683 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480.irpack) or [Vapor960, 519 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960.irpack).
 
 ### Vapor480
 
-**Easiest: install [VaporVisor](https://chmaha.github.io/vaporvisor/), then drop [`Vapor480.irdata`](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480.irdata) (9.2 MB) on its window.** You get all eight takes and Weave.
+**Easiest: install [VaporVisor](https://chmaha.github.io/vaporvisor/) and choose Vapor480 in its window.** It downloads the set for you (683 MB). You get all eight takes and Weave.
 
 VaporVisor is a free true stereo and surround convolution reverb ([source](https://github.com/chmaha/vaporvisor)) that plays every Vapor set, with the same controls as Sublime7. It plays all eight takes of a Vapor480 program: **Weave** crossfades to another take every second, picked at random, so the reverb is never exactly the same twice. Other reverbs play one take, which stays the same.
 
 | Your reverb | Takes | What to get | What is inside |
 |---|---|---|---|
-| ⭐ **[VaporVisor](https://chmaha.github.io/vaporvisor/)**, recommended | **8, with Weave** | [VaporVisor](https://chmaha.github.io/vaporvisor/) and [`Vapor480.irdata`](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480.irdata), 9.2 MB | All 94 programs |
+| ⭐ **[VaporVisor](https://chmaha.github.io/vaporvisor/)**, recommended | **8, with Weave** | [Just VaporVisor](https://chmaha.github.io/vaporvisor/): choose Vapor480 in its window, 683 MB | All 94 programs |
 | [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) | 1 | [Make it yourself](#make-your-own-files) with `./vapor --set Vapor480 --format x42 --all`, 104 MB | One LV2 folder with a true stereo and a mono to stereo preset for every program |
 | [Convology XT](https://wavearts.com/products/plugins/convology), [KlangFalter](https://github.com/HiFi-LoFi/KlangFalter) and others that take true stereo files | 1 | True stereo set: [FLAC, 67 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-True-stereo-FLAC.zip) or [WAV, 99 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-True-stereo-WAV.zip) | 94 files with four channels (LL LR RL RR) |
 | Any other convolution reverb | 1 | Mono to stereo set: [FLAC, 36 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-Mono-to-stereo-FLAC.zip) or [WAV, 52 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-Mono-to-stereo-WAV.zip) | 94 files with two channels |
 
-The `.irdata` file is all you need. The large [pack](#vapor7) is optional and only makes programs load faster.
+You can also download the [pack](#vapor7) yourself and drop it on the window.
 
 ### Vapor960
 
-**Easiest: install [VaporVisor](https://chmaha.github.io/vaporvisor/), then drop [`Vapor960.irdata`](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960.irdata) (10.5 MB) on its window.** You get all eight takes and Weave.
+**Easiest: install [VaporVisor](https://chmaha.github.io/vaporvisor/) and choose Vapor960 in its window.** It downloads the set for you (519 MB). You get all eight takes and Weave.
 
 VaporVisor is a free true stereo and surround convolution reverb ([source](https://github.com/chmaha/vaporvisor)) that plays every Vapor set, with the same controls as Sublime7. It plays all eight takes of a Vapor960 program: **Weave** crossfades to another take every second, picked at random, so the reverb is never exactly the same twice. Other reverbs play one take, which stays the same.
 
 | Your reverb | Takes | What to get | What is inside |
 |---|---|---|---|
-| ⭐ **[VaporVisor](https://chmaha.github.io/vaporvisor/)**, recommended | **8, with Weave** | [VaporVisor](https://chmaha.github.io/vaporvisor/) and [`Vapor960.irdata`](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960.irdata), 10.5 MB | All 115 programs |
+| ⭐ **[VaporVisor](https://chmaha.github.io/vaporvisor/)**, recommended | **8, with Weave** | [Just VaporVisor](https://chmaha.github.io/vaporvisor/): choose Vapor960 in its window, 519 MB | All 115 programs |
 | [x42 Zero Config Convolver](https://x42-plugins.com/x42/x42-zconvolver) | 1 | [Make it yourself](#make-your-own-files) with `./vapor --set Vapor960 --format x42 --all`, 77 MB | One LV2 folder with a true stereo and a mono to stereo preset for every program |
 | [Convology XT](https://wavearts.com/products/plugins/convology), [KlangFalter](https://github.com/HiFi-LoFi/KlangFalter) and others that take true stereo files | 1 | True stereo set: [FLAC, 49 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-True-stereo-FLAC.zip) or [WAV, 91 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-True-stereo-WAV.zip) | 115 files with four channels (LL LR RL RR) |
 | Any other convolution reverb | 1 | Mono to stereo set: [FLAC, 26 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-Mono-to-stereo-FLAC.zip) or [WAV, 47 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-Mono-to-stereo-WAV.zip) | 115 files with two channels |
 
-The `.irdata` file is all you need. The large [pack](#vapor7) is optional and only makes programs load faster.
+You can also download the [pack](#vapor7) yourself and drop it on the window.
 
 ### Notes for all sets
 
