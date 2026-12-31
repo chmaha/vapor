@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Photographs the real vapor program for the website, the README and the manual: docs/img/screen.png.
-Linux only. Needs pyte, bubblewrap and Firefox: python3 tools/screens.py build/vapor Vapor7.irdata Vapor480.irdata"""
+Linux only. Needs pyte, bubblewrap and Firefox: python3 tools/screens.py build/vapor Vapor*.irdata"""
 import html
 import os
 import pty
@@ -16,7 +16,7 @@ from pathlib import Path
 import pyte
 
 ROOT = Path(__file__).resolve().parent.parent
-COLUMNS, ROWS = 88, 60
+COLUMNS, ROWS = 88, 70
 COLOURS = {"default": "#d3dfe4", "cyan": "#9fd0e0", "green": "#9fd6ae", "red": "#e59a8f"}
 
 

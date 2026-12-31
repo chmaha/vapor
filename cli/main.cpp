@@ -1,4 +1,5 @@
 #include "vapor.h"
+#include "setinfo.h"
 #include "pack.h"
 #include "presets.h"
 #include <algorithm>
@@ -180,7 +181,12 @@ private:
 
 const char* kHelp = R"(Vapor generates reverb impulse responses from its own data files.
 Vapor7 is modelled on the Bricasti M7, Vapor480 on the Lexicon 480L and Vapor960 on the
-Lexicon 960L. Vapor is not affiliated with or endorsed by Bricasti Design, Lexicon or Harman.
+Lexicon 960L. Vapor6000 is in the vein of the TC Electronic System 6000, and VaporVelvet is
+inspired by the sound of classic Lexicon hardware. VaporImpossible holds spaces that could not
+exist, designed from scratch. VaporHalls is built from published measurements of real buildings.
+VaporPlaces is modelled on recordings from OpenAIR, www.openairlib.net (CC BY 4.0; credits in the
+manual). Vapor is not affiliated with or endorsed by
+Bricasti Design, Lexicon, Harman, TC Electronic or Music Tribe.
 
   vapor                                  asks what to make
   vapor --set Vapor480 --format quad --all                   a whole set, no questions
@@ -191,8 +197,8 @@ Lexicon 960L. Vapor is not affiliated with or endorsed by Bricasti Design, Lexic
   vapor --list                           list the programs
   vapor --check Vapor7.irpack            check a finished pack
 
-  --format F      pack   one .irpack file (FLAC inside), all 8 takes; Sublime7 plays Vapor7's,
-                         Fabled480 plays Vapor480's
+  --format F      pack   one .irpack file (FLAC inside), all 8 takes; VaporVisor plays them all,
+                         Sublime7 plays Vapor7's
                   quad   true stereo, 4 channels (LL LR RL RR)
                   mono   mono to stereo, 2 channels
                   x42    an LV2 folder of presets for the x42 Zero Config Convolver
@@ -316,6 +322,7 @@ struct Loaded
     std::string name;
     vapor::Generator g;
     uint32_t sum = 0;
+    Bytes description;
     std::vector<int> chosen;
     std::vector<std::string> banks;
 };
@@ -518,7 +525,7 @@ bool confirm (const Sets& sets, const Options& o, int& result)
     return false;
 }
 
-int run (const vapor::Generator& g, const Options& o, const std::vector<int>& chosen, uint32_t dataSum, const std::string& set)
+int run (const vapor::Generator& g, const Options& o, const std::vector<int>& chosen, uint32_t dataSum, const Bytes& description, const std::string& set)
 {
     const auto& format = formatOf (o);
     const bool packed = format.kind == Kind::pack, x42 = format.kind == Kind::x42;
@@ -529,8 +536,8 @@ int run (const vapor::Generator& g, const Options& o, const std::vector<int>& ch
     const fs::path sets = x42 ? folder / (lower (set) + "-ir.lv2") : folder / set / (format.kind == Kind::mono ? "Mono to stereo" : "True stereo"), note = sets / ".vapor";
     const std::string extension = "." + o.container, signature = std::to_string (dataSum) + " " + format.id + " " + std::to_string (rate) + " " + o.container + "\n";
     std::set<int> finished;
-    const auto fileFor = [&] (int i) { return sets / (x42 ? presets::title (g.program (i).name) + extension : g.program (i).name + extension); };
-    const auto secondFor = [&] (int i) { return sets / (presets::title (g.program (i).name) + presets::kMono + extension); };
+    const auto fileFor = [&] (int i) { return sets / fs::u8path (x42 ? presets::title (g.program (i).name) + extension : g.program (i).name + extension); };
+    const auto secondFor = [&] (int i) { return sets / fs::u8path (presets::title (g.program (i).name) + presets::kMono + extension); };
     if (packed)
     {
         if (fs::exists (target) && ! o.restart) { std::cerr << "\n" << target.string() << " already exists. Add --restart to make it again.\n"; return 1; }
@@ -652,7 +659,7 @@ int run (const vapor::Generator& g, const Options& o, const std::vector<int>& ch
     progress.clear();
     if (! failure.empty()) { std::cerr << terminal.bad ("\nStopped: ") << failure << "\nEverything finished so far is kept.\n"; return 1; }
     if (stopping) { std::cout << "\nStopped with " << progress.programsDone() << " of " << chosen.size() << " programs finished. Run the same again to carry on.\n"; return 130; }
-    if (packed) { std::cout << "\n  Checking the finished pack ...\n"; writer->finish(); }
+    if (packed) { std::cout << "\n  Checking the finished pack ...\n"; writer->finish ((int) chosen.size() == g.size() ? description : Bytes()); }
     if (x42)
     {
         std::vector<std::string> names;
@@ -704,7 +711,7 @@ int main (int argc, char** argv)
     {
         const auto r = pack::check (o.check);
         if (! r.ok) { std::cerr << terminal.bad ("Not a good pack: ") << r.problem << "\n"; return 1; }
-        std::cout << terminal.good ("The pack is complete and undamaged.") << "\n  " << r.programs << " programs, " << r.takes << " takes each, " << r.codec << ", " << r.rate << " Hz, " << sizeText ((double) r.size) << "\n";
+        std::cout << terminal.good ("The pack is complete and undamaged.") << "\n  " << r.programs << " programs, " << r.takes << " takes each, " << r.codec << ", " << r.rate << " Hz, " << sizeText ((double) r.size) << (r.described ? ", with a description" : "") << "\n";
         return 0;
     }
     auto paths = findData (o, argv[0], problem);
@@ -728,11 +735,18 @@ int main (int argc, char** argv)
     {
         std::error_code error;
         if (! fs::is_regular_file (path, error)) { std::cerr << terminal.bad ("There is no data file at ") << path.string() << "\n"; return 1; }
-        const auto data = readFile (path);
+        auto data = readFile (path);
+        const auto about = vapor::SetInfo::find (data.data(), data.size());
         auto set = std::make_unique<Loaded>();
-        if (data.empty() || ! set->g.loadFile (data.data(), data.size())) { std::cerr << terminal.bad ("The data file is damaged or from another version: ") << path.string() << "\n"; return 1; }
+        if (data.empty() || about.damaged || ! set->g.loadFile (data.data(), about.soundBytes)) { std::cerr << terminal.bad ("The data file is damaged or from another version: ") << path.string() << "\n"; return 1; }
         set->name = path.stem().string();
-        set->sum = pack::crc32 (data.data(), data.size());
+        set->sum = pack::crc32 (data.data(), about.soundBytes);
+        if (about.soundBytes < data.size())
+        {
+            const auto length = (ptrdiff_t) data.size() - (ptrdiff_t) vapor::SetInfo::kTail;
+            set->description.assign (data.begin() + length + 4, data.begin() + length + 8);
+            set->description.insert (set->description.end(), data.begin() + (ptrdiff_t) about.soundBytes, data.begin() + length);
+        }
         sets.push_back (std::move (set));
     }
     if (o.list)
@@ -758,7 +772,7 @@ int main (int argc, char** argv)
         for (const auto& set : sets)
         {
             if (sets.size() > 1) std::cout << "\n" << terminal.strong (set->name) << "\n";
-            const int code = run (set->g, o, set->chosen, set->sum, set->name);
+            const int code = run (set->g, o, set->chosen, set->sum, set->description, set->name);
             if (code == 130) return code;
             worst = std::max (worst, code);
         }

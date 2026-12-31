@@ -12,6 +12,7 @@
 //   PROG  u16 length + name "Bank/NN Name", f32 gain, f32 early, f32 late, f32 master (dB), then per take: head, tail;
 //         each u32 frames, u32 bytes, FLAC stream
 //   INDX  per program: u64 position of its PROG block, u16 length + name
+//   META  optional: the description of the set, u32 JSON length + zlib JSON
 // u64 position of INDX, "IRPACK01"
 // gain turns the stored samples into filter coefficients at the file's rate (stored x 10^(gain / 20)).
 // early and late at -20 dB mean off.
@@ -35,7 +36,7 @@ public:
     bool open (bool restart, std::string& problem);
     bool has (const std::string& name) const;
     void add (const std::string& name, const Bytes& content);
-    void finish();
+    void finish (const Bytes& description = {});
     uint64_t size() const { return position; }
 
 private:
@@ -47,6 +48,6 @@ private:
     std::vector<std::pair<std::string, uint64_t>> index;
 };
 
-struct Report { bool ok = false; std::string problem, codec; int programs = 0, takes = 0, rate = 0; uint64_t size = 0; };
+struct Report { bool ok = false; std::string problem, codec; int programs = 0, takes = 0, rate = 0; bool described = false; uint64_t size = 0; };
 Report check (const std::filesystem::path& file);
 }

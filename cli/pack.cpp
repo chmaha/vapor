@@ -159,12 +159,13 @@ void Writer::add (const std::string& name, const Bytes& content)
     block ("PROG", content);
 }
 
-void Writer::finish()
+void Writer::finish (const Bytes& description)
 {
     Bytes list;
     for (const auto& e : index) { put (list, e.second); text (list, e.first); }
     const uint64_t at = position;
     block ("INDX", list);
+    if (! description.empty()) block ("META", description);
     Bytes foot;
     put (foot, at);
     foot.insert (foot.end(), kMagic, kMagic + 8);
@@ -212,7 +213,15 @@ Report check (const std::filesystem::path& path)
             for (const auto& f : found) { const auto p = r.get<uint64_t>(); if (p != f.second || r.text() != f.first) return fail ("the index does not match"); }
             if (! r.ok || r.left != 0 || out.programs != expected) return fail ("programs are missing");
             uint8_t foot[16];
-            if (at + 16 + b.content.size() != end || ! in.read ((char*) foot, 16) || std::memcmp (foot + 8, kMagic, 8) != 0) return fail ("the ending is damaged");
+            uint64_t last = at + 16 + b.content.size();
+            if (last < end)
+            {
+                const auto about = readBlock (in, end - last);
+                if (! about.ok || about.kind != "META") return fail ("the description is damaged");
+                last += 16 + about.content.size();
+                out.described = true;
+            }
+            if (last != end || ! in.read ((char*) foot, 16) || std::memcmp (foot + 8, kMagic, 8) != 0) return fail ("the ending is damaged");
             Reader f { foot, 8 };
             if (f.get<uint64_t>() != at) return fail ("the ending is damaged");
             out.ok = true;

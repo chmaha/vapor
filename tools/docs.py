@@ -51,13 +51,13 @@ def main():
     programs = sets["VAPOR7"]
     west = next(name for name, _ in programs["Spaces1"] if name.endswith("West Church"))
     version = re.search(r"project\(vapor VERSION ([0-9.]+)", (ROOT / "CMakeLists.txt").read_text()).group(1)
-    fill = {"VERSION": version, "BANKS": listed(programs), "LEXBANKS": listed(sets["VAPOR480"]), "BANKS960": listed(sets["VAPOR960"]), "WEST": west, "RIDGES": ridges(1000, 780), **{k: str(v) for k, v in n.items()}}
+    fill = {"VERSION": version, "BANKS": listed(programs), "LEXBANKS": listed(sets["VAPOR480"]), "BANKS960": listed(sets["VAPOR960"]), "BANKS6000": listed(sets["VAPOR6000"]), "BANKSVELVET": listed(sets["VAPORVELVET"]), "BANKSIMPOSSIBLE": listed(sets["VAPORIMPOSSIBLE"]), "BANKSHALLS": listed(sets["VAPORHALLS"]), "BANKSPLACES": listed(sets["VAPORPLACES"]), "WEST": west, "RIDGES": ridges(1000, 780), **{k: str(v) for k, v in n.items()}}
 
     def filled(path):
         s = path.read_text()
         for k, v in fill.items():
             s = s.replace(f"@{k}@", v)
-        left = re.findall(r"@[A-Z]+@", s)
+        left = re.findall(r"@[A-Z0-9]+@", s)
         assert not left, (path, left)
         return s
 
@@ -76,7 +76,7 @@ def main():
 body {{ margin: 0; width: 1280px; height: 520px; overflow: hidden; position: relative; background: linear-gradient(#2b3f49, #1a272e 45%, #0d1317); color: #e6f1f5; }}
 svg {{ position: absolute; left: 0; bottom: 0; width: 1280px; height: 390px; }} h1 {{ font: 108px/1 F; letter-spacing: -.025em; margin: 0; position: absolute; left: 64px; top: 44px; }}
 p {{ font: 27px/1.4 R; margin: 0; position: absolute; right: 64px; top: 62px; width: 560px; color: #d3dfe4; }}</style>
-{ridges(1280, 390, 34)}<h1>Vapor</h1><p>Reverb made from numbers: 430 true stereo impulse responses modelled on the Bricasti&nbsp;M7 and the Lexicon&nbsp;480L and 960L</p>''')
+{ridges(1280, 390, 34)}<h1>Vapor</h1><p>Reverb made from numbers: 857 true stereo impulse responses in eight sets, from Vapor7 to VaporPlaces</p>''')
 
 
 if __name__ == "__main__":
