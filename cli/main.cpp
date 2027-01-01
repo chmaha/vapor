@@ -181,12 +181,10 @@ private:
 
 const char* kHelp = R"(Vapor generates reverb impulse responses from its own data files.
 Vapor7 is modelled on the Bricasti M7, Vapor480 on the Lexicon 480L and Vapor960 on the
-Lexicon 960L. Vapor6000 is in the vein of the TC Electronic System 6000, and VaporVelvet is
-inspired by the sound of classic Lexicon hardware. VaporImpossible holds spaces that could not
-exist, designed from scratch. VaporHalls is built from published measurements of real buildings.
-VaporPlaces is modelled on recordings from OpenAIR, www.openairlib.net (CC BY 4.0; credits in the
-manual). Vapor is not affiliated with or endorsed by
-Bricasti Design, Lexicon, Harman, TC Electronic or Music Tribe.
+Lexicon 960L. VaporImpossible holds spaces that could not exist, designed from scratch.
+VaporHalls is built from published measurements of real buildings. VaporPlaces is modelled on
+recordings from OpenAIR, www.openairlib.net (CC BY 4.0; credits in the manual). Vapor is not
+affiliated with or endorsed by Bricasti Design, Lexicon or Harman.
 
   vapor                                  asks what to make
   vapor --set Vapor480 --format quad --all                   a whole set, no questions

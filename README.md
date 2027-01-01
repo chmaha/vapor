@@ -4,15 +4,13 @@
 
 **[Website](https://chmaha.github.io/vapor/)** · **[PDF manual](https://chmaha.github.io/vapor/Vapor-Manual.pdf)** · **[Downloads](https://github.com/chmaha/vapor/releases)**
 
-Vapor generates true stereo impulse responses for convolution reverbs from small data files. There are eight sets:
+Vapor generates true stereo impulse responses for convolution reverbs from small data files. There are six sets:
 
 | Set | Programs | Sound | Data file |
 |---|---|---|---|
 | **Vapor7** | 221 halls, plates, rooms, chambers and spaces | Modelled on the Bricasti M7 | 12.8 MB |
 | **Vapor480** | 94 halls, plates, rooms, ambiences and wild spaces | Modelled on the Lexicon 480L | 9.2 MB |
 | **Vapor960** | 115 halls, chambers, plates, ambiences, real places and effect spaces | Modelled on the Lexicon 960L | 10.5 MB |
-| **Vapor6000** | 105 halls, rooms, live rooms, clubs, small spaces, plates, springs and effects | Clear, natural reverbs in the vein of the TC Electronic System 6000 | 10.6 MB |
-| **VaporVelvet** | 105 halls, chambers, plates and rooms | Lush reverbs inspired by the sound of classic Lexicon hardware | 10.2 MB |
 | **VaporImpossible** | 105 blooms, reversed rooms, moving walls, broken time, strange materials and endless tails | Spaces that could not exist, designed from scratch | 0.8 MB |
 | **VaporHalls** | 70 concert halls, opera houses, churches and cathedrals | Real buildings, built from their published measurements | 4.7 MB |
 | **VaporPlaces** | 42 halls, churches, tombs, tunnels, factories and outdoor places | Real places, modelled on open recordings | 1.4 MB |
@@ -41,15 +39,13 @@ Both are true stereo and surround convolution reverbs with the same controls (so
 | **Vapor7** | [12.8 MB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7.irdata) | [FLAC, 116 MB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7-True-stereo-FLAC.zip) or [WAV, 229 MB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7-True-stereo-WAV.zip) | [FLAC, 62 MB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7-Mono-to-stereo-FLAC.zip) or [WAV, 118 MB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7-Mono-to-stereo-WAV.zip) |
 | **Vapor480** | [9.2 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480.irdata) | [FLAC, 67 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-True-stereo-FLAC.zip) or [WAV, 99 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-True-stereo-WAV.zip) | [FLAC, 36 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-Mono-to-stereo-FLAC.zip) or [WAV, 52 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480-Mono-to-stereo-WAV.zip) |
 | **Vapor960** | [10.5 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960.irdata) | [FLAC, 49 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-True-stereo-FLAC.zip) or [WAV, 91 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-True-stereo-WAV.zip) | [FLAC, 26 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-Mono-to-stereo-FLAC.zip) or [WAV, 47 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960-Mono-to-stereo-WAV.zip) |
-| **Vapor6000** | [10.6 MB](https://github.com/chmaha/vapor/releases/download/vapor6000-1.0/Vapor6000.irdata) | [FLAC, 65 MB](https://github.com/chmaha/vapor/releases/download/vapor6000-1.0/Vapor6000-True-stereo-FLAC.zip) or [WAV, 132 MB](https://github.com/chmaha/vapor/releases/download/vapor6000-1.0/Vapor6000-True-stereo-WAV.zip) | [FLAC, 35 MB](https://github.com/chmaha/vapor/releases/download/vapor6000-1.0/Vapor6000-Mono-to-stereo-FLAC.zip) or [WAV, 69 MB](https://github.com/chmaha/vapor/releases/download/vapor6000-1.0/Vapor6000-Mono-to-stereo-WAV.zip) |
-| **VaporVelvet** | [10.2 MB](https://github.com/chmaha/vapor/releases/download/vaporvelvet-1.0/VaporVelvet.irdata) | [FLAC, 58 MB](https://github.com/chmaha/vapor/releases/download/vaporvelvet-1.0/VaporVelvet-True-stereo-FLAC.zip) or [WAV, 112 MB](https://github.com/chmaha/vapor/releases/download/vaporvelvet-1.0/VaporVelvet-True-stereo-WAV.zip) | [FLAC, 31 MB](https://github.com/chmaha/vapor/releases/download/vaporvelvet-1.0/VaporVelvet-Mono-to-stereo-FLAC.zip) or [WAV, 58 MB](https://github.com/chmaha/vapor/releases/download/vaporvelvet-1.0/VaporVelvet-Mono-to-stereo-WAV.zip) |
 | **VaporImpossible** | [0.8 MB](https://github.com/chmaha/vapor/releases/download/vaporimpossible-1.0/VaporImpossible.irdata) | [FLAC, 195 MB](https://github.com/chmaha/vapor/releases/download/vaporimpossible-1.0/VaporImpossible-True-stereo-FLAC.zip) or [WAV, 326 MB](https://github.com/chmaha/vapor/releases/download/vaporimpossible-1.0/VaporImpossible-True-stereo-WAV.zip) | [FLAC, 102 MB](https://github.com/chmaha/vapor/releases/download/vaporimpossible-1.0/VaporImpossible-Mono-to-stereo-FLAC.zip) or [WAV, 168 MB](https://github.com/chmaha/vapor/releases/download/vaporimpossible-1.0/VaporImpossible-Mono-to-stereo-WAV.zip) |
 | **VaporHalls** | [4.7 MB](https://github.com/chmaha/vapor/releases/download/vaporhalls-1.0/VaporHalls.irdata) | [FLAC, 64 MB](https://github.com/chmaha/vapor/releases/download/vaporhalls-1.0/VaporHalls-True-stereo-FLAC.zip) or [WAV, 141 MB](https://github.com/chmaha/vapor/releases/download/vaporhalls-1.0/VaporHalls-True-stereo-WAV.zip) | [FLAC, 34 MB](https://github.com/chmaha/vapor/releases/download/vaporhalls-1.0/VaporHalls-Mono-to-stereo-FLAC.zip) or [WAV, 73 MB](https://github.com/chmaha/vapor/releases/download/vaporhalls-1.0/VaporHalls-Mono-to-stereo-WAV.zip) |
 | **VaporPlaces** | [1.4 MB](https://github.com/chmaha/vapor/releases/download/vaporplaces-1.0/VaporPlaces.irdata) | [FLAC, 24 MB](https://github.com/chmaha/vapor/releases/download/vaporplaces-1.0/VaporPlaces-True-stereo-FLAC.zip) or [WAV, 58 MB](https://github.com/chmaha/vapor/releases/download/vaporplaces-1.0/VaporPlaces-True-stereo-WAV.zip) | [FLAC, 13 MB](https://github.com/chmaha/vapor/releases/download/vaporplaces-1.0/VaporPlaces-Mono-to-stereo-FLAC.zip) or [WAV, 30 MB](https://github.com/chmaha/vapor/releases/download/vaporplaces-1.0/VaporPlaces-Mono-to-stereo-WAV.zip) |
 
 The plugins play IR packs, `.irpack` files with all eight takes of every program ready made. Versions before Sublime7 2.1 and VaporVisor 1.1 used the small `.irdata` files. Those still play, with the same sound, but load more slowly. The `vapor` program uses them too.
 
-To download a pack in your browser and drop it on the window instead: [Vapor7, 1.4 GB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7.irpack), [Vapor480, 683 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480.irpack), [Vapor960, 519 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960.irpack), [Vapor6000, 672 MB](https://github.com/chmaha/vapor/releases/download/vapor6000-1.0/Vapor6000.irpack), [VaporVelvet, 557 MB](https://github.com/chmaha/vapor/releases/download/vaporvelvet-1.0/VaporVelvet.irpack), [VaporImpossible, 2.1 GB](https://github.com/chmaha/vapor/releases/download/vaporimpossible-1.0/VaporImpossible.irpack), [VaporHalls, 562 MB](https://github.com/chmaha/vapor/releases/download/vaporhalls-1.0/VaporHalls.irpack) or [VaporPlaces, 255 MB](https://github.com/chmaha/vapor/releases/download/vaporplaces-1.0/VaporPlaces.irpack).
+To download a pack in your browser and drop it on the window instead: [Vapor7, 1.4 GB](https://github.com/chmaha/vapor/releases/download/vapor7-1.0/Vapor7.irpack), [Vapor480, 683 MB](https://github.com/chmaha/vapor/releases/download/vapor480-1.0/Vapor480.irpack), [Vapor960, 519 MB](https://github.com/chmaha/vapor/releases/download/vapor960-1.0/Vapor960.irpack), [VaporImpossible, 2.1 GB](https://github.com/chmaha/vapor/releases/download/vaporimpossible-1.0/VaporImpossible.irpack), [VaporHalls, 562 MB](https://github.com/chmaha/vapor/releases/download/vaporhalls-1.0/VaporHalls.irpack) or [VaporPlaces, 255 MB](https://github.com/chmaha/vapor/releases/download/vaporplaces-1.0/VaporPlaces.irpack).
 
 Convology XT (free, Windows and macOS) opens WAV but not FLAC. KlangFalter (free) is available for Linux from [DISTRHO Ports](https://github.com/DISTRHO/DISTRHO-Ports). The x42 convolver (free, Linux, macOS and Windows) also opens the true stereo files directly.
 
@@ -87,12 +83,6 @@ You can also say it all in one line:
 
 # All 115 programs of Vapor960, mono to stereo
 ./vapor --set Vapor960 --format mono --all
-
-# All 105 programs of Vapor6000 in true stereo
-./vapor --set Vapor6000 --format quad --all
-
-# One bank of VaporVelvet
-./vapor --set VaporVelvet --format quad --bank "Drifting Halls"
 
 # One bank of VaporImpossible
 ./vapor --set VaporImpossible --format quad --bank Blooms
@@ -142,20 +132,19 @@ VaporHalls starts from published measurements of 70 real buildings: how long eac
 
 VaporPlaces starts from 41 recordings of real places and one computer model of a ruined abbey, from the open library [OpenAIR](https://www.openairlib.net). The direct sound and background noise were removed, and the rest was modelled like the other sets, with slight movement added so that the eight takes differ.
 
-### The other sets: measured echoes
+### Vapor480 and Vapor960: measured echoes
 
-The 480L sounds different because it is a network of delays, and you hear its separate echoes. So Vapor480 starts with those, and Vapor960, Vapor6000 and VaporVelvet are made the same way:
+The 480L sounds different because it is a network of delays, and you hear its separate echoes. So Vapor480 starts with those, and Vapor960 is made the same way:
 
 1. **Place the echoes**, a few hundred for each path, each with its measured time, level, polarity and tone.
 2. **Fill in the rest with noise**, shaped in bands as in Vapor7 and coloured by the delay loops of the original.
 
 The numbers were measured from existing impulse responses, and the result follows them closely. A few programs, mostly very short rooms, have so many echoes that they come close to copies of those responses. The data files hold numbers, not audio.
 
-What was measured differs from set to set:
+What was measured differs between the two:
 
 - **Vapor480:** 480L impulse responses.
 - **Vapor960:** one 960L impulse response for each program, which stands still. To give its eight takes some movement, they were made to differ. How much each echo moves, and how alike the takes stay from moment to moment, was measured in moving impulse responses of other reverbs of the same kind (halls, chambers, plates, ambiences and very small rooms) and borrowed from them. The true stereo paths were rebuilt from the stereo responses, with each echo given to the left or the right input.
-- **Vapor6000 and VaporVelvet:** every program was measured eight times, so each take has its own echoes. The names describe a style of sound: neither set was measured from the hardware.
 
 ### How close is it?
 
@@ -169,7 +158,7 @@ On the room-acoustic measures of ISO 3382 (decay time, clarity, loudness and wid
 | The 480L responses of one program against each other (46 programs with several) | <!--LEXREF-->83<!----> % | <!--LEXREFLOWEST-->54<!----> % |
 | Vapor960, each take against the 960L response it was modelled on | <!--L960-->93<!----> % | <!--L960LOWEST-->71<!----> % |
 
-Some programs, mostly small rooms, differ noticeably from one M7 response to the next, so the lowest scores have a natural limit. For every Vapor7 program we compared four new takes, not used for fitting or choosing, with all eight M7 responses, and those eight with each other. Vapor480 and Vapor960 had the easier test: their takes are compared with the very responses they were modelled on, so do not rank the sets by these figures. Vapor960 has one response for each program, and seven of its eight takes move away from it on purpose. Vapor6000, VaporVelvet, VaporImpossible, VaporHalls and VaporPlaces are not part of this comparison. Measures are not ears, so please judge by listening.
+Some programs, mostly small rooms, differ noticeably from one M7 response to the next, so the lowest scores have a natural limit. For every Vapor7 program we compared four new takes, not used for fitting or choosing, with all eight M7 responses, and those eight with each other. Vapor480 and Vapor960 had the easier test: their takes are compared with the very responses they were modelled on, so do not rank the sets by these figures. Vapor960 has one response for each program, and seven of its eight takes move away from it on purpose. VaporImpossible, VaporHalls and VaporPlaces are not part of this comparison. Measures are not ears, so please judge by listening.
 
 ## Build from source
 
@@ -182,7 +171,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release --target vapor_cli
 ```
 
-Then put `Vapor7.irdata`, `Vapor480.irdata`, `Vapor960.irdata`, `Vapor6000.irdata`, `VaporVelvet.irdata`, `VaporImpossible.irdata`, `VaporHalls.irdata`, `VaporPlaces.irdata` or any of them from the [releases page](https://github.com/chmaha/vapor/releases) beside the program.
+Then put `Vapor7.irdata`, `Vapor480.irdata`, `Vapor960.irdata`, `VaporImpossible.irdata`, `VaporHalls.irdata`, `VaporPlaces.irdata` or any of them from the [releases page](https://github.com/chmaha/vapor/releases) beside the program.
 
 | Folder | What is in it |
 |---|---|
@@ -214,4 +203,4 @@ VaporPlaces is based on recordings from [OpenAIR](https://www.openairlib.net), U
 
 Alex Duffell, Aishwarya Sridhar, Zhong Li: Jack Lyons Concert Hall, York; Leandro Rodiño, Alejandro Bidondo, Nahuel Cacavelos: Usina del Arte, Buenos Aires; Alexander Vilkaitis, Ilias Antonopoulos, Joska De Langen, Xuan Liu: Central Hall, York; Ben Lavin, Darren Robinson, Ya-Hsin Chou: Dixon Studio Theatre, York; Oliver McIntyre, Benjamin Tsui, Elizabeth Wilson: Guildhall Council Chamber, York; James Cadwallader: Woman's Club, Spokane; Pierce Hening, Georgios Stamou, David Rivas Méndez: Rymer Auditorium, York; Matt Rogalsky: Marble Hall, Elveden, Smoking Room, Elveden; OpenAIR: Genesis Live Room, York, Cave, Creswell Crags, Creswell Gorge; Damian T. Murphy: York Minster, St Andrew's, Lyddington, Hamilton Mausoleum, Tyndall Bruce Monument, Maes Howe Tomb, Orkney, Bottle Dungeon, Falkland, Reactor Hall, Stockholm, Chocolate Factory Warehouse, Factory Typing Room, Royal Tennis Court, Falkland; Marcin Gorzel, Gavin Kearney, Aglaia Foteinou, Sorrel Hoare, Simon Shelley: Lady Chapel, St Albans; Adam Townsell: First Baptist, Nashville, St George's Episcopal; Aglaia Foteinou, Simon Shelley: St Margaret's, York, St Margaret's Near, York, Sports Hall, York; Aglaia Foteinou, Damian T. Murphy: St Patrick's, Patrington; Marc Ciufo Green, Michael Lovedee-Turner, Yuchen Gong: Heslington Church, York; Gerardo de J. Cabrera Morán, Shuang Feng, Li Yin: All Saints, York; Steve Oxnard, Damian Murphy: St Mary's Abbey (Model); Francis Stevens: Newgrange Tomb; Jack Smith, Juan García, Hashim Riaz, Pau Rosell: Hoffmann Lime Kiln; Andrew Chadwick, Simon Shelley: Gill Heads Mine, Railway Tunnel Middle, Railway Tunnel Entrance, Troller's Gill, Koli Forest, Summer, Koli Forest, Winter; Gavin Davies, Ignacio Gomez-Lanzaco, James Geary, Thomas Wood: Spring Lane Stairwell; Francis Stevens, Simon Shelley: Alcuin Courtyard, York.
 
-Vapor is not affiliated with or endorsed by Bricasti Design, Lexicon, Harman, TC Electronic or Music Tribe, nor with any building, venue or person named in the sets. These names and their products are mentioned only to say what the sets are modelled on or whose sound they are in the style of.
+Vapor is not affiliated with or endorsed by Bricasti Design, Lexicon or Harman, nor with any building, venue or person named in the sets. These names and their products are mentioned only to say what the sets are modelled on.

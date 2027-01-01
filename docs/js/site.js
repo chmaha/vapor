@@ -68,7 +68,7 @@
   function programs() {
     var list = D.getElementById("programs"), q = D.getElementById("q"), bank = D.getElementById("bank"), more = D.getElementById("more"), count = D.getElementById("count");
     var all = [], open = false, top = 0;
-    [["Vapor7", window.VAPOR7], ["Vapor480", window.VAPOR480], ["Vapor960", window.VAPOR960], ["Vapor6000", window.VAPOR6000], ["VaporVelvet", window.VAPORVELVET], ["VaporImpossible", window.VAPORIMPOSSIBLE], ["VaporHalls", window.VAPORHALLS], ["VaporPlaces", window.VAPORPLACES]].forEach(function (set) {
+    [["Vapor7", window.VAPOR7], ["Vapor480", window.VAPOR480], ["Vapor960", window.VAPOR960], ["VaporImpossible", window.VAPORIMPOSSIBLE], ["VaporHalls", window.VAPORHALLS], ["VaporPlaces", window.VAPORPLACES]].forEach(function (set) {
       var group = D.createElement("optgroup");
       group.label = set[0];
       group.append(new Option("All of " + set[0], set[0] + "/"));

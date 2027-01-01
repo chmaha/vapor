@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 env:
-  DATA: "vapor7-1.0/Vapor7 vapor480-1.0/Vapor480 vapor960-1.0/Vapor960 vapor6000-1.0/Vapor6000 vaporvelvet-1.0/VaporVelvet vaporimpossible-1.0/VaporImpossible vaporhalls-1.0/VaporHalls vaporplaces-1.0/VaporPlaces"
+  DATA: "vapor7-1.0/Vapor7 vapor480-1.0/Vapor480 vapor960-1.0/Vapor960 vaporimpossible-1.0/VaporImpossible vaporhalls-1.0/VaporHalls vaporplaces-1.0/VaporPlaces"
 
 jobs:
   build:
@@ -61,8 +61,6 @@ jobs:
           package/Vapor/vapor --format quad --program "Studio K" --program "West Church" --program "Vocal Plate A" --files wav --out test --yes
           package/Vapor/vapor --format quad --bank Plates --bank Post --files wav --out test --yes
           package/Vapor/vapor --set Vapor960 --format quad --bank "Effect Spaces" --files wav --out test --yes
-          package/Vapor/vapor --set Vapor6000 --format quad --bank "Small Spaces" --files wav --out test --yes
-          package/Vapor/vapor --set VaporVelvet --format quad --bank "Drifting Halls" --files wav --out test --yes
           package/Vapor/vapor --set VaporImpossible --format quad --bank Reversed --files wav --out test --yes
           package/Vapor/vapor --set VaporHalls --format quad --bank "Opera Houses" --files wav --out test --yes
           package/Vapor/vapor --set VaporPlaces --format quad --bank "Stone and Earth" --files wav --out test --yes
@@ -95,8 +93,6 @@ jobs:
             test/Vapor7/True stereo
             test/Vapor480/True stereo
             test/Vapor960/True stereo
-            test/Vapor6000/True stereo
-            test/VaporVelvet/True stereo
             test/VaporImpossible/True stereo
             test/VaporHalls/True stereo
             test/VaporPlaces/True stereo
